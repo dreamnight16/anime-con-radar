@@ -1,28 +1,23 @@
 import argparse
 import asyncio
-import json
-import re
-from datetime import date, timedelta
 
 from config import EXPORT_PATH
 from logger import get_logger, setup_logging
+from pipeline.export import (
+    ExportValidationError,
+    build_export,
+    event_to_dict,
+    sanitize_event,
+    sanitize_str,
+    write_export,
+)
 
-_SCRIPT_RE = re.compile(r"<script[^>]*>.*?</script>", re.DOTALL | re.IGNORECASE)
+# 兼容旧调用方的私有别名；tests/test_main.py 与 tests/test_integration.py 直接引用这些名字。
+_event_to_dict = event_to_dict
+_sanitize_event = sanitize_event
+_sanitize_str = sanitize_str
+
 _log = get_logger(__name__)
-_HTML_RE = re.compile(r"<[^>]+>")
-
-
-def _sanitize_str(s: str) -> str:
-    s = _SCRIPT_RE.sub("", s)
-    s = _HTML_RE.sub("", s)
-    return s
-
-
-def _sanitize_event(e: dict) -> dict:
-    for key in ("title", "venue", "category", "city"):
-        if key in e and isinstance(e[key], str):
-            e[key] = _sanitize_str(e[key])
-    return e
 
 
 async def cmd_scrape(args):
@@ -41,29 +36,19 @@ def cmd_export(args):
     session = get_session()
     try:
         events = get_all_events(session)
-        today = date.today().isoformat()
-        # Filter: drop events that have definitely ended
-        active = []
-        for e in events:
-            if not e.start_date:
-                continue
-            if e.end_date:
-                cutoff = e.end_date
-            else:
-                # No end date — assume runs 7 days
-                try:
-                    cutoff = (date.fromisoformat(e.start_date) + timedelta(days=7)).isoformat()
-                except ValueError:
-                    # Malformed start date — keep the event, treat as active today
-                    cutoff = today
-            if cutoff >= today and e.status != "已结束":
-                active.append(e)
-        data = [_sanitize_event(_event_to_dict(e)) for e in active]
-        with open(EXPORT_PATH, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        _log.info(f"Exported {len(data)} events (filtered {len(events)-len(data)} expired)")
     finally:
         session.close()
+    try:
+        data = build_export(events)
+    except ExportValidationError as exc:
+        for issue in exc.issues:
+            _log.error(f"Export validation: {issue}")
+        _log.error(
+            f"Export aborted: {len(exc.issues)} invalid record(s); {EXPORT_PATH} left unchanged"
+        )
+        raise SystemExit(1) from None
+    write_export(EXPORT_PATH, data)
+    _log.info(f"Exported {len(data)} events (filtered {len(events)-len(data)} expired)")
 
 
 def cmd_notify(args):
@@ -95,27 +80,6 @@ def cmd_stats(args):
             _log.info(f"  {src}: {cnt}")
     finally:
         session.close()
-
-
-def _event_to_dict(event) -> dict:
-    return {
-        "id": event.id,
-        "sourceType": event.source_type,
-        "sourceName": event.source_name,
-        "title": event.title,
-        "category": event.category,
-        "city": event.city,
-        "venue": event.venue,
-        "startDate": event.start_date,
-        "endDate": event.end_date,
-        "priceRange": event.price_range,
-        "ticketUrl": event.ticket_url,
-        "imageUrl": event.image_url,
-        "status": event.status,
-        "confidence": event.confidence,
-        "canonicalId": event.canonical_id,
-        "scrapedAt": event.scraped_at,
-    }
 
 
 def main():

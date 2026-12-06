@@ -9,15 +9,15 @@
 
 **自動發現未來 90 天內全國漫展、同人展、二次元演唱會等演出資訊。**
 
-擷取 B站會員購、大麥、秀動、貓眼、票星球、永樂等九大票務平台及微博、B站動態、小紅書，統一規範化輸出。
+擷取 B站會員購、大麥、秀動、貓眼、票星球、永樂、ChinaJoy、CIEFC、Nyato 等票務來源及微博貼文，統一規範化輸出。公開資料集只包含最近一次實際回傳活動的來源。
 
 ### 資料來源
 
-Bilibili (會員購) · Damai (大麥) · Showstart (秀動) · Maoyan (貓眼) · Piaoxingqiu (票星球) · Yongle (永樂) · Weibo (微博) · Bilibili Dynamics · Xiaohongshu (小紅書)
+Bilibili (會員購) · Damai (大麥) · Showstart (秀動) · Maoyan (貓眼) · Piaoxingqiu (票星球) · Yongle (永樂) · ChinaJoy · CIEFC (中國國際動漫節) · Nyato · Weibo (微博)
 
 ### 去重策略
 
-兩層去重：SHA256 指紋精確匹配 + 城市/日期/標題模糊合併，合併缺失欄位。
+兩層去重：SHA256 指紋精確匹配 + 城市/日期/標題模糊合併，合併缺失欄位。每次擷取結束都會執行 `compact_duplicates`，把被合併掉的記錄從 SQLite 刪除並回寫合併欄位，因此跨輪次匯出仍保持去重；票務連結不同且都非空的記錄不會合併，DAY1/DAY2 等獨立場次得以保留。
 
 ## 使用
 
@@ -30,6 +30,21 @@ python main.py run      # 一鍵三連
 ```
 
 需要可選的模型提取時，執行 `pip install openai`（或 `uv sync --extra llm --no-install-project`）並設定 `DEEPSEEK_API_KEY`。沒有 SDK 或金鑰時，社群貼文使用確定性解析。
+
+`export` 寫出前會驗證每筆記錄：必填欄位（id、來源類型、來源名稱、標題、分類、開始日期）、真實 ISO 日期且結束日期不早於開始日期、填寫場館時必須填寫城市、票務連結必須屬於宣告的平台。驗證失敗時會逐筆記錄錯誤，並以退出碼 1 結束且不覆寫舊 `events.json`；寫入是原子的。
+
+## Web 前端
+
+`web/` 是渲染活動資料的 Astro 站點，資料來自 `web/src/data/events.json`：
+
+```bash
+cd web
+npm ci
+npm run build   # 靜態產物在 web/dist/
+npm run dev     # 本地預覽
+```
+
+定時工作流會把匯出的檔案複製到 `web/src/data/events.json` 並提交；建置由該快照自行執行。本地執行時請先手動複製。
 
 ## Docker
 
@@ -77,6 +92,7 @@ NOTIFIERS = {
 - **擷取**: Python 3.11+ · Playwright · HTTPX
 - **儲存**: SQLite
 - **排程**: GitHub Actions (cron)
+- **前端**: Astro 靜態網站（`web/`）
 - **整合**: Git submodule → Astro 部落格
 
 ## 相關專案

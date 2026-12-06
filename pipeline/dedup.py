@@ -97,6 +97,9 @@ def _is_same_event(a: EventModel, b: EventModel) -> bool:
     )
     if not titles_similar:
         return False
+    # 不同票务商品（如同一系列的 DAY1/DAY2 票）即使标题前缀相同也是两场活动。
+    if a.ticket_url and b.ticket_url and a.ticket_url != b.ticket_url:
+        return False
     # Title match requires date proximity: ±3 day window
     if a.start_date and b.start_date:
         try:

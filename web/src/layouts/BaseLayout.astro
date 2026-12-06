@@ -52,7 +52,7 @@ const stamp = snapshotTimes(snapshot.pendingScrapedAt);
       </div>
     </header>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 
@@ -100,6 +100,12 @@ const stamp = snapshotTimes(snapshot.pendingScrapedAt);
       window.setTimeout(() => {
         for (const el of rising) el.classList.remove('dn-rise');
       }, 1200);
+
+      // 跳至主要内容：浏览器对片段导航只移动滚动位置，不移动焦点。
+      // 显式把焦点交给 main（tabindex="-1"），屏幕阅读器与后续 Tab 才从正文开始。
+      const skipLink = document.querySelector<HTMLAnchorElement>('.skip');
+      const mainRegion = document.getElementById('main');
+      skipLink?.addEventListener('click', () => mainRegion?.focus());
 
       // 渐进增强：Escape 关闭已展开的活动详情，并把焦点交回触发它的摘要。
       // 未启用 JS 时 <details> 仍可通过键盘正常打开与关闭。

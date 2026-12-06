@@ -1,6 +1,8 @@
 import json
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 
 def test_sanitize_str_removes_scripts():
     from main import _sanitize_str
@@ -58,12 +60,12 @@ def test_cmd_export_filters_expired_events(tmp_path, monkeypatch):
 
     active_event = EventModel(
         id="active", source_type="ticketing", source_name="bilibili",
-        title="Active Event", city="上海", start_date=future,
+        title="Active Event", category="漫展", city="上海", start_date=future,
         end_date=future, status="售票中", confidence=1.0,
     )
     past_event = EventModel(
         id="past", source_type="ticketing", source_name="bilibili",
-        title="Past Event", city="上海", start_date=past,
+        title="Past Event", category="漫展", city="上海", start_date=past,
         end_date=past, status="已结束", confidence=1.0,
     )
 
@@ -90,7 +92,7 @@ def test_cmd_export_assumes_7_day_run_for_missing_end_date(tmp_path, monkeypatch
     today = date.today().isoformat()
     event = EventModel(
         id="noend", source_type="ticketing", source_name="bilibili",
-        title="No End Date", city="上海", start_date=today,
+        title="No End Date", category="漫展", city="上海", start_date=today,
         status="售票中", confidence=1.0,
     )
     export_file = tmp_path / "events.json"
@@ -120,22 +122,27 @@ def test_cmd_stats_prints(monkeypatch):
         # Should complete without error
 
 
-def test_cmd_export_skips_empty_start_date():
+def test_cmd_export_rejects_empty_start_date(tmp_path, monkeypatch):
     from db.schema import EventModel
     from main import cmd_export
 
     event = EventModel(
         id="nostart", source_type="ticketing", source_name="bilibili",
-        title="No Start Date", city="上海", start_date="", status="售票中",
+        title="No Start Date", category="漫展", city="上海", start_date="", status="售票中",
     )
+    export_file = tmp_path / "events.json"
+    monkeypatch.setattr("main.EXPORT_PATH", export_file)
     mock_session = MagicMock()
     mock_session.__enter__ = MagicMock(return_value=mock_session)
     mock_session.__exit__ = MagicMock(return_value=None)
 
     with patch("db.store.get_session", return_value=mock_session), \
          patch("db.store.get_all_events", return_value=[event]):
-        cmd_export(None)
-        # Event with no start_date is skipped
+        with pytest.raises(SystemExit) as exc:
+            cmd_export(None)
+        # Required-field validation is an explicit export failure, not a silent skip.
+        assert exc.value.code == 1
+        assert not export_file.exists()
 
 
 def test_cli_help(capsys):

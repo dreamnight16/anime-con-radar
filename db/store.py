@@ -1,6 +1,8 @@
 from datetime import UTC, datetime
+from typing import Any, cast
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -11,14 +13,18 @@ def get_session() -> Session:
     return Session(engine)
 
 
-def upsert_event(session: Session, event: EventModel) -> bool:
-    """Returns True if new, False if updated."""
+def upsert_event(session: Session, event: EventModel, force: bool = False) -> bool:
+    """Returns True if new, False if updated.
+
+    force=True skips the scraped_at freshness check, so dedup can write merged
+    fields back even when the winning row is older than the row it replaces.
+    """
     existing = session.get(EventRecord, event.id)
     now = datetime.now(UTC).replace(tzinfo=None)
     if existing:
         # Check if this data is newer
         record_scraped_at = _parse_scraped_at(event.scraped_at) or now
-        if existing.scraped_at and record_scraped_at <= existing.scraped_at:
+        if not force and existing.scraped_at and record_scraped_at <= existing.scraped_at:
             return False
         record_dict = event.model_dump()
         for key, value in record_dict.items():
@@ -67,9 +73,21 @@ def upsert_event(session: Session, event: EventModel) -> bool:
 
 
 def get_all_events(session: Session) -> list[EventModel]:
-    stmt = select(EventRecord).order_by(EventRecord.start_date.asc())
+    # id tie-breaks equal dates so dedup survivors do not depend on SQLite order.
+    stmt = select(EventRecord).order_by(EventRecord.start_date.asc(), EventRecord.id.asc())
     rows = session.execute(stmt).scalars().all()
     return [_row_to_model(r) for r in rows]
+
+
+def delete_events(session: Session, event_ids: list[str]) -> int:
+    """Delete rows by id and return how many were removed."""
+    if not event_ids:
+        return 0
+    result = cast(
+        CursorResult[Any],
+        session.execute(delete(EventRecord).where(EventRecord.id.in_(event_ids))),
+    )
+    return int(result.rowcount or 0)
 
 
 def _row_to_model(row: EventRecord) -> EventModel:

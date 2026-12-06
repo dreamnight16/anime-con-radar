@@ -105,6 +105,26 @@ def test_deduplicate_no_merge_outside_3_days():
     assert len(result) == 2
 
 
+def test_deduplicate_keeps_distinct_ticket_products():
+    """同一系列但不同票务链接的相邻日期场次（DAY1/DAY2）不得合并。"""
+    a = make_event(id="bilibili_1", title="武汉·BanGDream 同人ONLY 3RD", city="武汉",
+                   start_date="2026-12-19", ticket_url="https://show.bilibili.com/platform/detail.html?id=1")
+    b = make_event(id="bilibili_2", title="武汉·BanGDream 同人ONLY 3RD DAY2", city="武汉",
+                   start_date="2026-12-20", ticket_url="https://show.bilibili.com/platform/detail.html?id=2")
+    result = deduplicate([a, b])
+    assert len(result) == 2
+
+
+def test_deduplicate_merges_when_ticket_url_missing():
+    """票务链接只有一方存在时仍按城市+标题+日期合并。"""
+    a = make_event(id="bilibili_1", title="CP2026", city="上海", start_date="2026-06-01",
+                   ticket_url="https://show.bilibili.com/platform/detail.html?id=1", confidence=1.0)
+    b = make_event(id="weibo_2", title="CP2026", city="上海", start_date="2026-06-01",
+                   ticket_url=None, confidence=0.3)
+    result = deduplicate([a, b])
+    assert len(result) == 1
+
+
 def test_deduplicate_single_event_unchanged():
     result = deduplicate([make_event()])
     assert len(result) == 1

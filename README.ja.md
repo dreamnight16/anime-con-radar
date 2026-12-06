@@ -9,15 +9,15 @@
 
 **今後90日間の全国の同人誌即売会・漫画イベント・アニソンライブなどのイベント情報を自動検出します。**
 
-Bilibili會員購、大麥、秀動、貓眼、票星球、永樂などの9つのチケットプラットフォーム、およびWeibo、Bilibili動態、小紅書からスクレイピングし、統一フォーマットで出力します。
+Bilibili會員購、大麥、秀動、貓眼、票星球、永樂、ChinaJoy、CIEFC、Nyato などのチケット情報と Weibo の投稿をスクレイピングし、統一フォーマットで出力します。公開データセットには、直近の実行で実際にイベントを返したソースのみが含まれます。
 
 ### データソース
 
-Bilibili (會員購) · Damai (大麥) · Showstart (秀動) · Maoyan (貓眼) · Piaoxingqiu (票星球) · Yongle (永樂) · Weibo (微博) · Bilibili Dynamics · Xiaohongshu (小紅書)
+Bilibili (會員購) · Damai (大麥) · Showstart (秀動) · Maoyan (貓眼) · Piaoxingqiu (票星球) · Yongle (永樂) · ChinaJoy · CIEFC (中国国際アニメフェスティバル) · Nyato · Weibo (微博)
 
 ### 重複排除戦略
 
-2層の重複排除：SHA256フィンガープリントによる完全一致 + 都市/日付/タイトルによる曖昧マージ。欠落フィールドを補完します。
+2層の重複排除：SHA256フィンガープリントによる完全一致 + 都市/日付/タイトルによる曖昧マージ。欠落フィールドを補完します。スクレイピングの最後には `compact_duplicates` が実行され、統合されて不要になった行を SQLite から削除し、統合後のフィールドを書き戻すため、実行を重ねてもエクスポートは重複排除されたままです。チケット URL が異なり両方とも非空のレコードは統合せず、DAY1/DAY2 のような別々のチケット商品を保持します。
 
 ## 使い方
 
@@ -30,6 +30,21 @@ python main.py run      # ワンクリックで全実行
 ```
 
 任意のモデル抽出を使う場合は `pip install openai`（または `uv sync --extra llm --no-install-project`）を実行し、`DEEPSEEK_API_KEY` を設定してください。SDK またはキーがなければ、投稿をルールで解析します。
+
+`export` は書き込み前に全レコードを検証します：必須フィールド（id、ソース種別、ソース名、タイトル、カテゴリ、開始日）、実在する ISO 日付と終了日が開始日以降であること、会場を設定する場合は都市も必須、チケット URL は宣言されたプラットフォームのものであること。検証に失敗した場合は各レコードのエラーを記録し、終了コード 1 で終了して既存の `events.json` を上書きしません。書き込みはアトミックです。
+
+## Web フロントエンド
+
+`web/` の Astro サイトが `web/src/data/events.json` のデータを表示します：
+
+```bash
+cd web
+npm ci
+npm run build   # 静的出力は web/dist/
+npm run dev     # ローカルプレビュー
+```
+
+定期ワークフローはエクスポート結果を `web/src/data/events.json` へコピーしてコミットします。ビルドはそのスナップショットから実行してください。ローカル実行時は先に手動でコピーしてください。
 
 ## Docker
 
@@ -77,6 +92,7 @@ NOTIFIERS = {
 - **スクレイピング**: Python 3.11+ · Playwright · HTTPX
 - **ストレージ**: SQLite
 - **スケジュール**: GitHub Actions (cron)
+- **フロントエンド**: Astro 静的サイト（`web/`）
 - **連携**: Git submodule → Astro ブログ
 
 ## 関連プロジェクト

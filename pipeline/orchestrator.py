@@ -1,9 +1,10 @@
 import asyncio
 from datetime import datetime
 
-from db.store import get_all_events, get_session, upsert_event
+from db.store import delete_events, get_all_events, get_session, upsert_event
 from logger import get_logger
-from pipeline.dedup import deduplicate, make_fingerprint
+from pipeline.dedup import make_fingerprint
+from pipeline.export import dedupe_events
 from scrapers.base import AbstractScraper, SocialScraper
 from scrapers.health import is_enabled, record_failure, record_success
 from scrapers.health import stats as health_stats
@@ -107,12 +108,8 @@ class Orchestrator:
             _log.warning(f"[{batch_name}] failed platforms: {', '.join(failed)}")
 
     def _dedup_all(self):
-        events = get_all_events(self.session)
-        merged = deduplicate(events)
-        for e in merged:
-            upsert_event(self.session, e)
-        self.session.commit()
-        _log.info(f"Dedup: {len(events)} -> {len(merged)}")
+        before, removed = compact_duplicates(self.session)
+        _log.info(f"Dedup: {before} -> {before - removed}, removed {removed} duplicate rows")
 
     async def check_and_notify(self):
         events = get_all_events(self.session)
@@ -140,3 +137,23 @@ class Orchestrator:
 
 def get_stats() -> dict:
     return health_stats()
+
+
+def compact_duplicates(session) -> tuple[int, int]:
+    """Persist dedup: keep one row per duplicate group and delete the merged rows.
+
+    Returns (rows_before, rows_removed).  Survivors are force-upserted because
+    dedup can add fields from a merged row whose scraped_at is older than the
+    survivor's, which the normal freshness check would reject.
+    """
+    events = get_all_events(session)
+    merged = dedupe_events(events)
+    survivor_ids = {event.id for event in merged}
+    removed_ids = [event.id for event in events if event.id not in survivor_ids]
+    for event in merged:
+        upsert_event(session, event, force=True)
+    if removed_ids:
+        delete_events(session, removed_ids)
+    session.commit()
+    return len(events), len(removed_ids)
+

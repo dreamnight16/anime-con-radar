@@ -9,15 +9,15 @@
 
 **Automatically discovers anime cons, doujin fairs, and ACG concerts across China for the next 90 days.**
 
-Scrapes 9 ticketing platforms (Bilibili, Damai, Showstart, Maoyan, Piaoxingqiu, Yongle, etc.) plus Weibo, Bilibili feeds, and Xiaohongshu. Each platform has its own parser, unified into a normalized event schema.
+Scrapes Bilibili (会员购), Damai, Showstart, Maoyan, Piaoxingqiu, Yongle, ChinaJoy, CIEFC and Nyato ticketing sources, plus Weibo posts. Each platform has its own parser, unified into a normalized event schema. The public dataset only contains sources that actually returned events in the latest run.
 
 ### Data Sources
 
-Bilibili (会员购) · Damai (大麦) · Showstart (秀动) · Maoyan (猫眼) · Piaoxingqiu (票星球) · Yongle (永乐) · Weibo (微博) · Bilibili Dynamics · Xiaohongshu (小红书)
+Bilibili (会员购) · Damai (大麦) · Showstart (秀动) · Maoyan (猫眼) · Piaoxingqiu (票星球) · Yongle (永乐) · ChinaJoy · CIEFC (中国国际动漫节) · Nyato · Weibo (微博)
 
 ### Deduplication Strategy
 
-Two-layer dedup: SHA256 fingerprint for exact matches + fuzzy merge on city/date/title for near-duplicates. Merged events combine fields from multiple sources.
+Two-layer dedup: SHA256 fingerprint for exact matches + fuzzy merge on city/date/title for near-duplicates. Merged events combine fields from multiple sources, and every scrape ends with `compact_duplicates`, which deletes the merged-away rows from SQLite and writes the combined fields back, so the exported dataset stays deduplicated across runs. Records with distinct non-empty ticket URLs are never merged, which keeps separate ticketing products such as DAY1/DAY2 tickets apart.
 
 ## Usage
 
@@ -30,6 +30,21 @@ python main.py run      # All three steps
 ```
 
 For optional model extraction, install `pip install openai` (or `uv sync --extra llm --no-install-project`) and set `DEEPSEEK_API_KEY`. Without the SDK or key, social posts use deterministic parsing.
+
+`export` validates every record before writing: required fields (id, source type, source name, title, category, start date), real ISO dates with the end date not before the start date, a city whenever a venue is set, and ticket URLs that belong to the declared platform. On validation failure it logs each offending record and exits with status 1 without overwriting the previous `events.json`; writes are atomic.
+
+## Web Frontend
+
+The Astro site in `web/` renders the dataset from `web/src/data/events.json`:
+
+```bash
+cd web
+npm ci
+npm run build   # static output in web/dist/
+npm run dev     # local preview
+```
+
+The scheduled workflow copies the exported file to `web/src/data/events.json` and commits it; build the site from that snapshot. For a local run, copy the export there first.
 
 ## Docker
 
@@ -77,6 +92,7 @@ This repo is included as a git submodule in [Blog-mizuki](https://github.com/dre
 - **Scraping**: Python 3.11+ · Playwright · HTTPX
 - **Storage**: SQLite
 - **Scheduling**: GitHub Actions (cron)
+- **Web**: Astro static site (`web/`)
 - **Integration**: Git submodule → Astro blog
 
 ## Related
