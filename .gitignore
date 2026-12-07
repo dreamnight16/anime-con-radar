@@ -1,4 +1,5 @@
 __pycache__/
+*.egg-info/
 events.db
 events.json
 health.json

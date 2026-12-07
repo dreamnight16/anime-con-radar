@@ -78,6 +78,15 @@ Homepage = "https://github.com/dreamnight16/ComiRadar"
 Repository = "https://github.com/dreamnight16/ComiRadar.git"
 Issues = "https://github.com/dreamnight16/ComiRadar/issues"
 
+# Flat repository layout: list Python packages explicitly. web/ is the Astro
+# frontend, while tests/ and scripts/ are development-only.
+[tool.setuptools]
+py-modules = ["config", "logger", "main"]
+
+[tool.setuptools.packages.find]
+include = ["db*", "notifiers*", "pipeline*", "scrapers*"]
+exclude = ["tests*", "web*", "scripts*"]
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

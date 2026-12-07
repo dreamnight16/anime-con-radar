@@ -16,7 +16,7 @@ jobs:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v5
       - name: Install dependencies
-        run: uv sync --locked --extra dev --no-install-project
+        run: uv sync --locked --extra dev
       - name: Lint
         run: uv run --no-sync ruff check .
 
@@ -29,7 +29,7 @@ jobs:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v5
       - name: Install dependencies
-        run: uv sync --locked --extra dev --no-install-project
+        run: uv sync --locked --extra dev
       - name: Type check
         run: uv run --no-sync mypy main.py config.py logger.py pipeline/ scrapers/ db/ notifiers/ --ignore-missing-imports
 
@@ -43,7 +43,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Install dependencies
         run: |
-          uv sync --locked --extra dev --no-install-project
+          uv sync --locked --extra dev
           uv pip install pip-audit
       - name: Security scan
         run: uv run --no-sync bandit -r . -x ./tests,./.venv -ll
@@ -63,6 +63,6 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - uses: astral-sh/setup-uv@v5
       - name: Install dependencies
-        run: uv sync --locked --extra dev --no-install-project
+        run: uv sync --locked --extra dev
       - name: Run tests with coverage
         run: uv run --no-sync python -m pytest tests/ -v --cov --cov-report=term-missing --cov-fail-under=70
