@@ -65,7 +65,7 @@ const related = records
         <span class="cr-record-date-label">DATE / 日期</span>
         <b>{parts.d}</b>
         <span>{parts.m} 月 · {parts.weekday}</span>
-        <span>{phaseName} · {phaseNote(event)}</span>
+        <span>{phaseNote(event)}</span>
       </aside>
     </header>
 
@@ -75,7 +75,7 @@ const related = records
           <h2 id="facts-title">记录事实</h2>
           <dl class="cr-record-facts">
             <div><dt>活动日期</dt><dd>{rangeLabel(event)}</dd></div>
-            <div><dt>阶段</dt><dd>{phaseName} · {phaseNote(event)}</dd></div>
+            <div><dt>阶段</dt><dd>{phaseNote(event)}</dd></div>
             <div><dt>城市</dt><dd>{cityLabel(event)}</dd></div>
             <div><dt>场地</dt><dd>{venue ?? (event.sourceType === 'ticketing' ? '未提供' : '社交来源不展示场地碎片')}</dd></div>
             <div><dt>票价</dt><dd>{price ?? '未提供'}</dd></div>

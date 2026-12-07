@@ -86,7 +86,7 @@ const phaseName: Record<string, string> = {
           <div class="cr-ev-panel">
             <dl class="cr-facts">
               <div><dt>日期</dt><dd>{rangeLabel(e)}</dd></div>
-              <div><dt>阶段</dt><dd>{phaseName[phase]} · {phaseNote(e)}</dd></div>
+              <div><dt>阶段</dt><dd>{phaseNote(e)}</dd></div>
               <div><dt>城市</dt><dd>{cityLabel(e)}</dd></div>
               <div><dt>场地</dt><dd>{venue ?? (e.sourceType === 'ticketing' ? '未提供' : '社交来源不展示场地碎片')}</dd></div>
               <div><dt>票价</dt><dd>{price ?? '未提供'}</dd></div>

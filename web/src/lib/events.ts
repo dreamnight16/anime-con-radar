@@ -1,4 +1,4 @@
-import rawEvents from '../data/events.json';
+import rawEvents from '../data/events.json' with { type: 'json' };
 
 /** 与 `pipeline/normalizer.py` 导出的字段一一对应，不新增、不改写字段语义。 */
 export interface EventItem {
@@ -67,15 +67,19 @@ export function relativeLabel(iso: string): string {
   return `${-d} 天前开始`;
 }
 
-/** 结合阶段的人话时间说明：进行中的活动不说「N 天前开始」。 */
+/**
+ * 结合阶段的人话时间说明。返回值始终自带阶段名，调用方只输出这一次，
+ * 避免详情页出现「进行中 · 进行中 · 第 3 天」。
+ */
 export function phaseNote(e: EventItem): string {
   const phase = phaseOf(e);
   if (phase === 'past') return `已结束 · ${fullDate(e.endDate ?? e.startDate)}`;
   if (phase === 'ongoing') {
     const day = 1 - daysFromToday(e.startDate);
-    return day <= 1 ? '今天开始' : `进行中 · 第 ${day} 天`;
+    return day <= 1 ? '进行中 · 今天开始' : `进行中 · 第 ${day} 天`;
   }
-  return relativeLabel(e.startDate);
+  const label = relativeLabel(e.startDate).replace(/开始$/, '');
+  return `即将开始 · ${label}`;
 }
 
 export function dateParts(iso: string) {
