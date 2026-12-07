@@ -2,11 +2,11 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   cityBuckets,
-  phaseOf,
-  snapshot,
-  shortDate,
   dateParts,
+  phaseOf,
   RELIABILITY_NOTE,
+  shortDate,
+  snapshot,
 } from '../../lib/events';
 
 const cities = cityBuckets().map((city) => {
@@ -15,6 +15,7 @@ const cities = cityBuckets().map((city) => {
   return { ...city, activeCount: active.length, next };
 });
 
+const activeCities = cities.filter((city) => city.activeCount > 0).length;
 const unparsed = snapshot.total - snapshot.withCity;
 ---
 
@@ -22,53 +23,63 @@ const unparsed = snapshot.total - snapshot.withCity;
   title="按城市浏览 — ComiRadar 漫展雷达"
   description="按城市查看全国漫展、同人展与 ACG 演出的记录分布与最近一场的时间。"
   active="cities"
+  crumb="城市"
 >
-  <section class="field" style="--cr-field: var(--dn-steel)" aria-labelledby="cities-title">
-    <div class="wrap hero-grid hero-grid--page">
+  <div class="d-page cr-cities-page">
+    <header class="cr-page-head">
       <div>
-        <p class="kicker">Cities</p>
-        <h1 class="hero-title" id="cities-title">按城市浏览</h1>
-        <p class="hero-lede hero-lede--tight">
-          {snapshot.withCity} 条记录解析出了城市，分布在 {cities.length} 个城市。城市名来自抓取文本，
-          方言写法与行政区划可能不完全统一。
+        <p class="d-kicker">CITIES / INDEX</p>
+        <h1 class="d-title">按城市浏览</h1>
+        <p class="d-note">
+          城市名来自抓取文本，方言写法与行政区划可能不完全统一。
+          只有能从公开文本中识别出城市的记录才会进入索引；识别不到的城市不猜。
         </p>
       </div>
-      <div>
-        <p class="hero-stamp hero-stamp--flush">
-          尚未结束的城市共 {cities.filter((c) => c.activeCount > 0).length} 个
-        </p>
+      <div class="cr-page-stats">
+        <div><b>{cities.length}</b><span>可识别城市</span></div>
+        <div><b>{snapshot.withCity}</b><span>已解析记录</span></div>
+        <div><b>{unparsed}</b><span>城市待确认</span></div>
+        <div><b>{activeCities}</b><span>有未结束活动</span></div>
       </div>
-    </div>
-  </section>
+    </header>
 
-  <div class="wrap">
-    <section class="section" aria-labelledby="city-list-title">
-      <div class="section-head">
+    <section class="cr-city-section" aria-labelledby="city-list-title">
+      <header class="cr-section-head">
         <div>
-          <p class="kicker">Index</p>
-          <h2 id="city-list-title">城市索引</h2>
+          <p class="d-kicker">ORDER / RECORDS</p>
+          <h2 id="city-list-title" class="d-h2">城市索引</h2>
         </div>
-        <p>按记录数排序 · 「最近一场」只统计尚未结束的活动</p>
-      </div>
+        <p class="cr-section-note">按记录数降序 · “最近一场”只统计尚未结束的活动</p>
+      </header>
 
-      <div class="city-grid">
+      <div class="cr-city-grid">
         {cities.map((city) => (
-          <a class="city-cell dn-focus" href={`/city/${city.slug}/`}>
-            <span class="city-name">{city.name}</span>
-            <span class="city-count">
-              {city.count} 条记录 · 尚未结束 {city.activeCount} 条
-              {city.next && <> · 最近 <span class="nowrap">{shortDate(city.next.startDate)} {dateParts(city.next.startDate).weekday}</span></>}
+          <a class="cr-city-cell" href={`/city/${city.slug}/`}>
+            <span class="cr-city-cell-top">
+              <span class="cr-city-name">{city.name}</span>
+              <span class="cr-city-count">{city.count} 条</span>
+            </span>
+            <span class="cr-city-active">
+              {city.activeCount > 0 ? `${city.activeCount} 场尚未结束` : '当前没有未结束的活动'}
+            </span>
+            <span class="cr-city-next">
+              {city.next
+                ? <>最近 {shortDate(city.next.startDate)} {dateParts(city.next.startDate).weekday}<i aria-hidden="true">↗</i></>
+                : <>仅保留历史记录</>}
             </span>
           </a>
         ))}
       </div>
 
       {unparsed > 0 && (
-        <p class="empty-note">
-          <strong>另有 {unparsed} 条记录没有城市信息。</strong>
-          这些记录来自社交平台动态，正文里没有可识别的城市名，因此不会出现在城市索引中，
-          但仍完整保留在<a href="/events/">全部活动</a>里。{RELIABILITY_NOTE.unverified}
-        </p>
+        <div class="cr-unparsed">
+          <p class="d-kicker">UNPARSED / {unparsed}</p>
+          <p>
+            <strong>另有 {unparsed} 条记录没有城市信息。</strong>
+            它们来自社交平台动态，正文里没有可识别的城市名，因此不会出现在城市索引中，
+            但仍完整保留在<a href="/events/">全部活动</a>里。{RELIABILITY_NOTE.unverified}
+          </p>
+        </div>
       )}
     </section>
   </div>

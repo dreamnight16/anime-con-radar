@@ -5,24 +5,28 @@ import { snapshot, snapshotTimes } from '../lib/events';
 interface Props {
   title: string;
   description?: string;
-  /** 顶栏高亮项；分类/城市详情页归属「全部活动」。 */
+  /** 顶栏与轨道高亮项；城市/分类详情页归属对应索引。 */
   active?: 'home' | 'events' | 'cities' | 'data';
+  crumb?: string;
 }
 
 const {
   title,
   description = 'ComiRadar 漫展雷达 — 自动汇总全国漫展、同人展与 ACG 演出的时间、城市与购票信息。',
   active = 'home',
+  crumb,
 } = Astro.props;
 
 const nav = [
-  { key: 'home', href: '/', label: '总览' },
-  { key: 'events', href: '/events/', label: '全部活动' },
-  { key: 'cities', href: '/cities/', label: '城市' },
-  { key: 'data', href: '/data/', label: '数据说明' },
+  { key: 'home', href: '/', label: '总览', icon: 'M4 11.5 12 4l8 7.5M6.5 10.5V20h11v-9.5' },
+  { key: 'events', href: '/events/', label: '全部活动', icon: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' },
+  { key: 'cities', href: '/cities/', label: '城市', icon: 'M4 20h16M6 20V9l6-4 6 4v11M9 12h.01M15 12h.01M9 16h.01M15 16h.01' },
+  { key: 'data', href: '/data/', label: '数据说明', icon: 'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M8 16v4' },
 ] as const;
 
+const current = nav.find((item) => item.key === active)?.label ?? '总览';
 const stamp = snapshotTimes(snapshot.pendingScrapedAt);
+const stampLabel = stamp ? `快照 ${stamp.cst.slice(0, 16)}` : '无抓取时间';
 ---
 
 <!doctype html>
@@ -31,87 +35,99 @@ const stamp = snapshotTimes(snapshot.pendingScrapedAt);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#f4ecd9" />
     <title>{title}</title>
-    <link rel="stylesheet" href="/vendor/dndl/tokens.css" />
-    <link rel="stylesheet" href="/vendor/dndl/materials.css" />
-    <link rel="stylesheet" href="/vendor/dndl/motion.css" />
+    <link rel="stylesheet" href="/vendor/dndl/dndl.css" />
+    <script src="/vendor/dndl/dndl.js" defer></script>
   </head>
-  <body>
+  <body data-product="comiradar">
     <a class="skip" href="#main">跳至主要内容</a>
 
-    <header class="site-header dn-acrylic">
-      <div class="wrap">
-        <a class="wordmark" href="/">
-          ComiRadar<small>漫展雷达</small>
-        </a>
-        <nav class="site-nav" aria-label="主导航">
-          {nav.map((item) => (
-            <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>{item.label}</a>
-          ))}
-        </nav>
-      </div>
-    </header>
-
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
-
-    <footer class="site-footer">
-      <div class="wrap">
-        <section>
-          <h2>关于 ComiRadar</h2>
-          <p>
-            数据由 <a href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">anime-con-radar</a>
-            抓取管线每日 UTC 02:00 运行后生成，站点为构建时快照，页面不发起实时请求。
-          </p>
-        </section>
-        <section>
-          <h2>当前快照</h2>
-          <p>
-            {stamp ? <>抓取于 {stamp.cst}（{stamp.utc}）</> : '数据中未提供抓取时间'}
-          </p>
-          <p>共 {snapshot.total} 条记录：进行中 {snapshot.ongoing} · 即将开始 {snapshot.upcoming} · 已结束 {snapshot.past}</p>
-        </section>
-        <section>
-          <h2>链接</h2>
-          <ul>
-            <li><a href="/data/">数据来源与可信度说明</a></li>
-            <li><a href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">GitHub 仓库</a></li>
-            <li><a href="https://dreamnight.net.cn" target="_blank" rel="noopener noreferrer">DreamNight</a></li>
-          </ul>
-        </section>
-      </div>
-      <div class="foot-bottom">
-        <div class="wrap">
-          <p>活动信息以主办方与票务平台公布为准，请购票前自行核实。</p>
-          <p>DreamNight 品牌设计语言 DNDL v1.0 · 实现 1.1.0</p>
+    <div class="d-shell">
+      <nav class="d-rail" aria-label="主导航">
+        <a class="d-mark" href="/" aria-label="ComiRadar 首页"><i></i></a>
+        {nav.map((item) => (
+          <a
+            class:list={['d-rbtn', { on: active === item.key }]}
+            href={item.href}
+            aria-current={active === item.key ? 'page' : undefined}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
+            <span>{item.label}</span>
+          </a>
+        ))}
+        <div class="d-rfoot">
+          <span class="cr-rail-ver">DNDL<br />2.0</span>
+          <a class="cr-rail-gh" href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库">GH</a>
         </div>
+      </nav>
+
+      <div class="d-stage">
+        <header class="d-top">
+          <div class="d-crumb">
+            <a href="/">COMIRADAR</a>
+            <span aria-hidden="true">/</span>
+            <b>{crumb ?? current}</b>
+          </div>
+          <div class="d-topact">
+            <span class="d-mini cr-topstamp">{stampLabel}</span>
+            <a class="d-mini" href="/data/">数据说明</a>
+            <a class="d-mini icon" href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-2.85 17.54c.45.08.62-.2.62-.44v-1.7c-2.5.54-3.03-1.06-3.03-1.06-.4-1.04-1-1.32-1-1.32-.82-.56.06-.55.06-.55.9.06 1.38.93 1.38.93.8 1.38 2.1.98 2.62.75.08-.58.32-.98.58-1.2-2-.23-4.1-1-4.1-4.45 0-.98.35-1.78.93-2.4-.1-.23-.4-1.15.08-2.4 0 0 .75-.24 2.47.92A8.6 8.6 0 0 1 12 6.8c.76 0 1.53.1 2.25.3 1.72-1.16 2.47-.92 2.47-.92.48 1.25.18 2.17.09 2.4.58.62.93 1.42.93 2.4 0 3.46-2.1 4.22-4.1 4.44.32.28.6.83.6 1.67v2.47c0 .24.17.53.62.44A9 9 0 0 0 12 3Z" /></svg>
+            </a>
+          </div>
+        </header>
+
+        <main id="main" tabindex="-1" class="d-main">
+          <slot />
+        </main>
+
+        <footer class="cr-footer">
+          <div class="cr-footer-grid">
+            <section>
+              <p class="cr-footer-mark">COMIRADAR</p>
+              <p class="cr-footer-copy">
+                全国漫展、同人展与 ACG 演出的公开活动台账。数据由
+                <a href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">anime-con-radar</a>
+                管线每日整理，站点是构建时快照，不发起实时请求。
+              </p>
+            </section>
+            <section>
+              <h2>当前快照</h2>
+              <p>{stamp ? <>{stamp.cst}<br />{stamp.utc}</> : '数据中未提供抓取时间'}</p>
+              <p>{snapshot.total} 条记录 · 进行中 {snapshot.ongoing} · 即将开始 {snapshot.upcoming} · 已结束 {snapshot.past}</p>
+            </section>
+            <section>
+              <h2>索引</h2>
+              <ul>
+                <li><a href="/events/">全部活动</a></li>
+                <li><a href="/cities/">城市索引</a></li>
+                <li><a href="/data/">数据来源与可信度</a></li>
+              </ul>
+            </section>
+            <section>
+              <h2>项目</h2>
+              <ul>
+                <li><a href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a></li>
+                <li><a href="https://dreamnight.net.cn" target="_blank" rel="noopener noreferrer">DreamNight ↗</a></li>
+                <li><span class="cr-footer-note">DNDL 2.0 · 实色硬边</span></li>
+              </ul>
+            </section>
+          </div>
+        </footer>
       </div>
-    </footer>
+    </div>
 
-    <script>
-      // 入场动画只在页面加载时播放一次。移除类名后，任何后续显隐
-      // （筛选切换、展开「已结束」归档）都不会重播入场。
-      const rising = Array.from(document.querySelectorAll<HTMLElement>('.dn-rise'));
-      for (const el of rising) {
-        el.addEventListener('animationend', () => el.classList.remove('dn-rise'), { once: true });
-      }
-      // 兜底：初始处于折叠 <details> 内（display:none）的元素不会产生动画事件。
-      window.setTimeout(() => {
-        for (const el of rising) el.classList.remove('dn-rise');
-      }, 1200);
-
-      // 跳至主要内容：浏览器对片段导航只移动滚动位置，不移动焦点。
-      // 显式把焦点交给 main（tabindex="-1"），屏幕阅读器与后续 Tab 才从正文开始。
-      const skipLink = document.querySelector<HTMLAnchorElement>('.skip');
+    <script is:inline>
+      // 片段导航只滚动，不移动焦点；主动把焦点交给 main，读屏与后续 Tab 才从正文开始。
+      const skipLink = document.querySelector('.skip');
       const mainRegion = document.getElementById('main');
       skipLink?.addEventListener('click', () => mainRegion?.focus());
 
-      // 渐进增强：Escape 关闭已展开的活动详情，并把焦点交回触发它的摘要。
-      // 未启用 JS 时 <details> 仍可通过键盘正常打开与关闭。
-      document.addEventListener('keydown', (event: KeyboardEvent) => {
+      // 渐进增强：Escape 关闭已展开的记录，并把焦点交回触发它的 summary。
+      document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
-        const open = Array.from(document.querySelectorAll<HTMLDetailsElement>('details.ev-details[open]'));
+        const open = Array.from(document.querySelectorAll('details[data-expand][open]'));
         if (open.length === 0) return;
         const activeEl = document.activeElement;
         const target = open.find((d) => activeEl && d.contains(activeEl)) ?? open[open.length - 1];

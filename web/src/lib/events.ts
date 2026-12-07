@@ -83,6 +83,58 @@ export function dateParts(iso: string) {
   return { y, m, d, weekday: `周${WEEKDAY[new Date(utc(iso)).getUTCDay()]}` };
 }
 
+export function addDays(iso: string, days: number): string {
+  const d = new Date(utc(iso) + days * DAY_MS);
+  return d.toISOString().slice(0, 10);
+}
+
+export interface DayLoad {
+  iso: string;
+  month: number;
+  day: number;
+  weekday: string;
+  count: number;
+}
+
+/** 未来 N 天每天的「在展/在演」记录数；用于首页日期脊，不引入外部数据。 */
+export function nextDays(days = 30): DayLoad[] {
+  return Array.from({ length: days }, (_, i) => {
+    const iso = addDays(TODAY, i);
+    const count = records.filter((e) => e.startDate <= iso && (e.endDate ?? e.startDate) >= iso).length;
+    const parts = dateParts(iso);
+    return { iso, month: parts.m, day: parts.d, weekday: parts.weekday, count };
+  });
+}
+
+/** 详情页路由；id 来自数据，编码后作为静态路径。 */
+export const eventPath = (id: string) => `/events/${encodeURIComponent(id)}/`;
+
+export function eventById(id: string): EventItem | undefined {
+  return records.find((e) => e.id === id);
+}
+
+/**
+ * 首页主体选一场真实活动：先在最近 12 场未结束记录里按可核验程度挑，
+ * 票务记录优先于社交记录，并且不替数据补场地或购票链接。
+ */
+export function featuredEvent(): EventItem | null {
+  const candidates = records.filter((e) => phaseOf(e) !== 'past').sort(byStart).slice(0, 12);
+  if (candidates.length === 0) return records[0] ?? null;
+  const score = (e: EventItem) =>
+    (e.sourceType === 'ticketing' ? 100 : 0) +
+    (e.city ? 20 : 0) +
+    (e.ticketUrl ? 12 : 0) +
+    (e.venue ? 8 : 0) +
+    (e.title.length <= 60 ? 6 : 0) +
+    (phaseOf(e) === 'ongoing' ? 4 : 0);
+  return [...candidates].sort(
+    (a, b) => score(b) - score(a) || a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id),
+  )[0];
+}
+
+/** 记录页展示用的短 id；完整 id 仍原样保留在数据与详情页。 */
+export const shortId = (id: string) => (id.length > 18 ? `${id.slice(0, 12)}…` : id);
+
 export const fullDate = (iso: string) => {
   const p = dateParts(iso);
   return `${p.y} 年 ${p.m} 月 ${p.d} 日`;
@@ -177,15 +229,15 @@ interface CategoryMeta {
 }
 
 const CATEGORY_META: Record<string, CategoryMeta> = {
-  漫展: { slug: 'manzhan', color: 'var(--dn-teal)', en: 'COMIC CON' },
-  同人展: { slug: 'doujin', color: 'var(--dn-violet)', en: 'DOUJIN FAIR' },
-  演唱会: { slug: 'concert', color: 'var(--dn-orange)', en: 'CONCERT' },
-  音乐会: { slug: 'music', color: 'var(--dn-amber)', en: 'ORCHESTRA' },
-  展览: { slug: 'exhibition', color: 'var(--dn-cyan)', en: 'EXHIBITION' },
-  其他: { slug: 'other', color: 'var(--dn-steel)', en: 'OTHER' },
+  漫展: { slug: 'manzhan', color: 'var(--sys-content-1)', en: 'COMIC CON' },
+  同人展: { slug: 'doujin', color: 'var(--sys-content-2)', en: 'DOUJIN FAIR' },
+  演唱会: { slug: 'concert', color: 'var(--sys-content-3)', en: 'CONCERT' },
+  音乐会: { slug: 'music', color: 'var(--sys-content-4)', en: 'ORCHESTRA' },
+  展览: { slug: 'exhibition', color: 'var(--sys-content-5)', en: 'EXHIBITION' },
+  其他: { slug: 'other', color: 'var(--sys-content-muted)', en: 'OTHER' },
 };
 
-export const categoryColor = (c: string) => CATEGORY_META[c]?.color ?? 'var(--dn-steel)';
+export const categoryColor = (c: string) => CATEGORY_META[c]?.color ?? 'var(--sys-content-muted)';
 export const categoryEn = (c: string) => CATEGORY_META[c]?.en ?? 'OTHER';
 export const categorySlug = (c: string) => CATEGORY_META[c]?.slug ?? encodeURIComponent(c);
 

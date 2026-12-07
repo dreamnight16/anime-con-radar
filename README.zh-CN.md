@@ -11,6 +11,24 @@
 
 抓取 B站会员购、大麦、秀动、猫眼、票星球、永乐、ChinaJoy、CIEFC、Nyato 等票务来源及微博帖子，统一规范化输出。公开数据集只包含最近一次实际返回活动的来源。
 
+以下截图来自当前 Astro 构建，桌面为 1440×900，移动端为 390×844，数据为已提交的 2026-12-06 快照。
+
+<img src="./docs/readme/home.png" alt="ComiRadar 首页：COMIRADAR 字标、下一场活动与 30 天负荷网格" width="880">
+
+*首页：从已提交快照渲染的下一场活动与 30 天负荷。*
+
+<img src="./docs/readme/ledger.png" alt="ComiRadar 活动台账：分类、来源与阶段筛选，下方为按日期排列的记录" width="880">
+
+*台账：筛选状态写回 URL；记录原位展开，并可进入稳定详情页。*
+
+<img src="./docs/readme/detail.png" alt="ComiRadar 活动详情：记录事实、来源、置信度与标识" width="880">
+
+*详情：单条记录的来源、置信度与字段证据。*
+
+<img src="./docs/readme/mobile.png" alt="ComiRadar 活动台账在 390 像素宽度下，筛选面板默认折叠" width="390">
+
+*390 像素：筛选面板默认折叠，记录优先出现。*
+
 ### 数据来源
 
 Bilibili (会员购) · Damai (大麦) · Showstart (秀动) · Maoyan (猫眼) · Piaoxingqiu (票星球) · Yongle (永乐) · ChinaJoy · CIEFC (中国国际动漫节) · Nyato · Weibo (微博)

@@ -11,6 +11,24 @@
 
 Bilibili會員購、大麥、秀動、貓眼、票星球、永樂、ChinaJoy、CIEFC、Nyato などのチケット情報と Weibo の投稿をスクレイピングし、統一フォーマットで出力します。公開データセットには、直近の実行で実際にイベントを返したソースのみが含まれます。
 
+以下のスクリーンショットは現在の Astro ビルド（デスクトップ 1440×900、モバイル 390×844）で、コミット済みの 2026-12-06 スナップショットを使用しています。
+
+<img src="./docs/readme/home.png" alt="ComiRadar ホーム：COMIRADAR のワードマーク、次のイベント、30 日間の負荷グリッド" width="880">
+
+*ホーム：コミット済みスナップショットから描画した次のイベントと 30 日間の負荷。*
+
+<img src="./docs/readme/ledger.png" alt="ComiRadar イベント台帳：カテゴリ・ソース・フェーズの絞り込みと日付順の行" width="880">
+
+*台帳：絞り込み状態は URL に残り、各レコードはその場で展開して詳細ページへ移動できます。*
+
+<img src="./docs/readme/detail.png" alt="ComiRadar イベント詳細：レコードの事実、ソース、信頼度、識別子" width="880">
+
+*詳細：1 件のレコードのソース、信頼度、フィールドの根拠。*
+
+<img src="./docs/readme/mobile.png" alt="ComiRadar イベント台帳の 390 ピクセル幅表示。絞り込みパネルは折りたたまれている" width="390">
+
+*390 ピクセル：絞り込みパネルは折りたたまれ、レコードが先に表示されます。*
+
 ### データソース
 
 Bilibili (會員購) · Damai (大麥) · Showstart (秀動) · Maoyan (貓眼) · Piaoxingqiu (票星球) · Yongle (永樂) · ChinaJoy · CIEFC (中国国際アニメフェスティバル) · Nyato · Weibo (微博)

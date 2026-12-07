@@ -11,6 +11,24 @@
 
 Scrapes Bilibili (会员购), Damai, Showstart, Maoyan, Piaoxingqiu, Yongle, ChinaJoy, CIEFC and Nyato ticketing sources, plus Weibo posts. Each platform has its own parser, unified into a normalized event schema. The public dataset only contains sources that actually returned events in the latest run.
 
+Screens below are the current Astro build at 1440×900 (mobile at 390×844), using the committed 2026-12-06 snapshot.
+
+<img src="./docs/readme/home.png" alt="ComiRadar home page: the COMIRADAR wordmark, the next event, and a 30-day load grid" width="880">
+
+*Home: the next record and 30-day load, rendered from the committed snapshot.*
+
+<img src="./docs/readme/ledger.png" alt="ComiRadar event ledger with category, source and phase filters above dated rows" width="880">
+
+*Ledger: filter state stays in the URL; each record expands in place and links to a stable detail page.*
+
+<img src="./docs/readme/detail.png" alt="ComiRadar event detail page with record facts, source, confidence and identifiers" width="880">
+
+*Detail: source, confidence and field evidence for one record.*
+
+<img src="./docs/readme/mobile.png" alt="ComiRadar event ledger at 390 pixels wide with the filter panel collapsed" width="390">
+
+*390 px: the filter panel is collapsed so records come first.*
+
 ### Data Sources
 
 Bilibili (会员购) · Damai (大麦) · Showstart (秀动) · Maoyan (猫眼) · Piaoxingqiu (票星球) · Yongle (永乐) · ChinaJoy · CIEFC (中国国际动漫节) · Nyato · Weibo (微博)

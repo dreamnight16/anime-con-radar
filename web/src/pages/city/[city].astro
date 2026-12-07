@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EventRows from '../../components/EventRows.astro';
-import { byMonth, cityBuckets, citySlug, dateParts, phaseOf, records } from '../../lib/events';
+import { byMonth, cityBuckets, citySlug, dateParts, phaseOf, records, shortDate } from '../../lib/events';
 
 export function getStaticPaths() {
   return cityBuckets().map((city) => ({
@@ -11,8 +11,6 @@ export function getStaticPaths() {
 }
 
 const { name } = Astro.props as { name: string };
-const meta = cityBuckets().find((c) => c.slug === citySlug(name))!;
-
 const inCity = records
   .filter((e) => e.city === name)
   .sort((a, b) => a.startDate.localeCompare(b.startDate));
@@ -39,47 +37,58 @@ const withIndex = sections.map((section) => {
 const pastStart = cursor;
 
 const nextDate = [...ongoing, ...upcoming].map((e) => e.startDate).sort()[0] ?? null;
+const activeCount = ongoing.length + upcoming.length;
 ---
 
 <BaseLayout
   title={`${name} 的漫展与 ACG 演出 — ComiRadar`}
-  description={`${name} 的漫展、同人展与 ACG 演出记录，共 ${meta.count} 条。`}
+  description={`${name} 的漫展、同人展与 ACG 演出记录，共 ${inCity.length} 条。`}
   active="cities"
+  crumb={name}
 >
-  <section class="field" style="--cr-field: var(--dn-steel)" aria-labelledby="city-title">
-    <div class="wrap hero-grid hero-grid--page">
+  <div class="d-page cr-city-page">
+    <a class="cr-back" href="/cities/">← 返回城市索引</a>
+
+    <header class="cr-page-head cr-city-head">
       <div>
-        <p class="kicker">City · {citySlug(name).toUpperCase()}</p>
-        <h1 class="hero-title" id="city-title">{name}</h1>
-        <p class="hero-lede hero-lede--tight">
-          共 {meta.count} 条记录，其中尚未结束 {ongoing.length + upcoming.length} 条。
+        <p class="d-kicker">CITY / {citySlug(name).toUpperCase()}</p>
+        <h1 class="d-title">{name}</h1>
+        <p class="d-note">
+          共 {inCity.length} 条记录，其中尚未结束 {activeCount} 条。
           {nextDate
             ? `最近一场于 ${dateParts(nextDate).m} 月 ${dateParts(nextDate).d} 日（${dateParts(nextDate).weekday}）开始。`
             : '当前没有尚未结束的记录。'}
         </p>
       </div>
-      <div>
-        <p class="hero-stamp hero-stamp--flush">
-          <a href="/cities/">← 返回城市索引</a><br />
-          城市名来自抓取文本，可能包含方言或行政区划写法差异。
-        </p>
+      <div class="cr-page-stats">
+        <div><b>{inCity.length}</b><span>全部记录</span></div>
+        <div><b>{ongoing.length}</b><span>进行中</span></div>
+        <div><b>{upcoming.length}</b><span>即将开始</span></div>
+        <div><b>{past.length}</b><span>已结束</span></div>
       </div>
-    </div>
-  </section>
+    </header>
 
-  <div class="wrap">
+    <p class="cr-page-aside">
+      城市名来自抓取文本，可能包含方言或行政区划写法差异。没有可靠城市字段的记录不会强行归入这里。
+    </p>
+
     {withIndex.map((section) => (
-      <section class="phase-section" data-phase-section={section.key} aria-labelledby={`c-${section.key}`}>
-        <div class="phase-head">
-          <h2 id={`c-${section.key}`}>{section.label}</h2>
-          <span class="count">{section.items.length} 条记录 · {section.note}</span>
-        </div>
-        {section.buckets.length === 0 && <p class="empty-note">当前快照中没有处于此阶段的记录。</p>}
+      <section class="cr-phase-section" data-phase-section={section.key} aria-labelledby={`c-${section.key}`}>
+        <header class="cr-section-head">
+          <div>
+            <h2 id={`c-${section.key}`} class="d-h2">{section.label}</h2>
+            <p class="cr-section-note">{section.note}</p>
+          </div>
+          <span class="cr-section-count">{section.items.length} 条</span>
+        </header>
+        {section.buckets.length === 0 && (
+          <p class="cr-empty-note">当前快照中没有处于此阶段的 {name} 记录。</p>
+        )}
         {section.buckets.map((bucket) => (
-          <div class="month">
-            <div class="month-head">
-              <span class="m-label">{bucket.label}</span>
-              <span class="m-count">{bucket.count} 条记录</span>
+          <div class="cr-month">
+            <div class="cr-month-head">
+              <span class="cr-month-label">{bucket.label}</span>
+              <span class="cr-month-count">{bucket.count} 条记录</span>
             </div>
             <EventRows groups={bucket.groups} startIndex={section.start} />
           </div>
@@ -88,18 +97,21 @@ const nextDate = [...ongoing, ...upcoming].map((e) => e.startDate).sort()[0] ?? 
     ))}
 
     {past.length > 0 && (
-      <section class="phase-section" aria-labelledby="c-past">
-        <div class="phase-head">
-          <h2 id="c-past">已结束</h2>
-          <span class="count">{past.length} 条记录 · 保留用于回顾</span>
-        </div>
-        <details class="archive">
-          <summary class="archive-sum dn-focus">展开已结束的 {past.length} 条记录</summary>
+      <section class="cr-phase-section" aria-labelledby="c-past">
+        <header class="cr-section-head">
+          <div>
+            <h2 id="c-past" class="d-h2">已结束</h2>
+            <p class="cr-section-note">保留用于回顾</p>
+          </div>
+          <span class="cr-section-count">{past.length} 条</span>
+        </header>
+        <details class="cr-archive">
+          <summary class="cr-archive-sum">展开已结束的 {past.length} 条记录</summary>
           {pastBuckets.map((bucket) => (
-            <div class="month">
-              <div class="month-head">
-                <span class="m-label">{bucket.label}</span>
-                <span class="m-count">{bucket.count} 条记录</span>
+            <div class="cr-month">
+              <div class="cr-month-head">
+                <span class="cr-month-label">{bucket.label}</span>
+                <span class="cr-month-count">{bucket.count} 条记录</span>
               </div>
               <EventRows groups={bucket.groups} startIndex={pastStart} />
             </div>
@@ -107,5 +119,11 @@ const nextDate = [...ongoing, ...upcoming].map((e) => e.startDate).sort()[0] ?? 
         </details>
       </section>
     )}
+
+    <p class="cr-page-aside cr-page-aside-end">
+      {nextDate
+        ? <>下一场：<a href={`/events/?city=${encodeURIComponent(name)}`}>{shortDate(nextDate)} {dateParts(nextDate).weekday} →</a></>
+        : <>可以回到 <a href="/events/">全部活动</a> 浏览其他城市。</>}
+    </p>
   </div>
 </BaseLayout>

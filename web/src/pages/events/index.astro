@@ -3,257 +3,301 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import EventRows from '../../components/EventRows.astro';
 import {
   byMonth,
-  cityBuckets,
   categoryBuckets,
+  cityBuckets,
+  groupEvents,
   ongoing,
-  upcoming,
   past,
   records,
   snapshot,
   snapshotTimes,
-  sourceLabel,
+  upcoming,
 } from '../../lib/events';
-
-const stamp = snapshotTimes(snapshot.pendingScrapedAt);
 
 const categories = categoryBuckets();
 const cities = cityBuckets();
-
-// 来源筛选按 sourceType 聚合：平台清单在「数据说明」页展开。
-const sourceTypes = [
-  { value: 'ticketing', label: '票务平台', count: records.filter((e) => e.sourceType === 'ticketing').length },
-  { value: 'social', label: '社交平台', count: records.filter((e) => e.sourceType !== 'ticketing').length },
-].filter((s) => s.count > 0);
-const sourceNames = [...new Set(records.map((e) => sourceLabel(e.sourceName)))].join(' · ');
-
-const sections = [
-  { key: 'ongoing', label: '进行中', note: '展期覆盖今天，仍可前往或留意场次安排', items: ongoing },
-  { key: 'upcoming', label: '即将开始', note: '开始日期在今天之后', items: upcoming },
-];
-
-const pastBuckets = byMonth(past);
-
-let cursor = 0;
-const withIndex = sections.map((section) => {
-  const buckets = byMonth(section.items);
-  const start = cursor;
-  cursor += buckets.reduce((n, b) => n + b.groups.length, 0);
-  return { ...section, buckets, start };
-});
-const pastStart = cursor;
+const ongoingGroups = groupEvents(ongoing);
+const upcomingGroups = groupEvents(upcoming);
+const pastGroups = groupEvents(past);
+const stamp = snapshotTimes(snapshot.pendingScrapedAt);
+const sourceCounts = {
+  ticketing: records.filter((e) => e.sourceType === 'ticketing').length,
+  social: records.filter((e) => e.sourceType !== 'ticketing').length,
+};
 ---
 
-<BaseLayout
-  title="全部活动 — ComiRadar 漫展雷达"
-  description="全部漫展、同人展与 ACG 演出记录，可按类型、城市、来源与阶段筛选。"
-  active="events"
->
-  <section class="field" style="--cr-field: var(--dn-cyan)" aria-labelledby="events-title">
-    <div class="wrap hero-grid hero-grid--page">
+<BaseLayout title="活动台账 — ComiRadar" active="events" crumb="活动台账">
+  <div class="d-page cr-ledger-page">
+    <header class="cr-page-head">
       <div>
-        <p class="kicker">All events</p>
-        <h1 class="hero-title" id="events-title">全部活动记录</h1>
-        <p class="hero-lede hero-lede--tight">
-          共 {snapshot.total} 条原始记录，其中进行中 {snapshot.ongoing} 条、即将开始 {snapshot.upcoming} 条、已结束 {snapshot.past} 条。
-          每条记录都可展开查看来源、抓取时间与置信度。
+        <p class="d-kicker">LEDGER / ALL RECORDS</p>
+        <h1 class="cr-page-title">活动台账</h1>
+        <p class="d-note">
+          共 {snapshot.total} 条原始记录，进行中 {snapshot.ongoing}、即将开始 {snapshot.upcoming}、已结束 {snapshot.past}。
+          每条记录都可展开查看来源、抓取时间与置信度；详情页提供稳定链接。
         </p>
       </div>
-      <div>
-        <p class="hero-stamp hero-stamp--flush">
-          {stamp ? <>数据快照 {stamp.cst} · {stamp.utc}</> : '数据中未提供抓取时间'}
-        </p>
+      <div class="cr-page-meta">
+        <div class="cr-page-stat"><b>{snapshot.onSale}</b><span>售票中</span></div>
+        <div class="cr-page-stat"><b>{snapshot.forecast}</b><span>预告</span></div>
+        <div class="cr-page-stat"><b>{cities.length}</b><span>个城市</span></div>
+        <p>{stamp ? <>快照 {stamp.cst}</> : '未提供抓取时间'}</p>
       </div>
-    </div>
-  </section>
+    </header>
 
-  <div class="wrap">
-    <div class="filter-bar" data-enhanced="off">
-      <div class="filter-row">
-        <span class="kicker">类型</span>
-        <button type="button" class="chip" data-filter="category" data-value="all" aria-pressed="true">全部</button>
-        {categories.map((cat) => (
-          <button type="button" class="chip" data-filter="category" data-value={cat.name} aria-pressed="false">
-            {cat.name} {cat.upcomingCount > 0 ? `${cat.upcomingCount}` : ''}
-          </button>
-        ))}
-      </div>
-      <div class="filter-row">
-        <span class="kicker">来源</span>
-        <button type="button" class="chip" data-filter="source-type" data-value="all" aria-pressed="true">全部</button>
-        {sourceTypes.map((s) => (
-          <button type="button" class="chip" data-filter="source-type" data-value={s.value} aria-pressed="false">
-            {s.label} {s.count}
-          </button>
-        ))}
-        <span class="filter-summary">来源平台：{sourceNames}</span>
-      </div>
-      <div class="filter-row">
-        <span class="kicker">阶段</span>
-        <button type="button" class="chip" data-filter="phase" data-value="all" aria-pressed="true">全部</button>
-        <button type="button" class="chip" data-filter="phase" data-value="ongoing" aria-pressed="false">进行中</button>
-        <button type="button" class="chip" data-filter="phase" data-value="upcoming" aria-pressed="false">即将开始</button>
-        <button type="button" class="chip" data-filter="phase" data-value="past" aria-pressed="false">已结束</button>
-      </div>
-      <div class="filter-row">
-        <span class="kicker">城市</span>
-        <label class="kicker" for="filter-city" style="flex: 0 0 auto">选择</label>
-        <select id="filter-city" class="filter-select" data-filter="city">
-          <option value="all">全部城市</option>
-          {cities.map((city) => <option value={city.name}>{city.name}（{city.count}）</option>)}
-          <option value="__none">城市待确认</option>
-        </select>
-        <label class="kicker" for="filter-q" style="flex: 0 0 auto">搜索</label>
-        <input id="filter-q" class="filter-search" type="search" placeholder="标题、城市、场地、来源" data-filter="q" />
-        <button type="button" class="chip" id="filter-reset">重置</button>
-      </div>
-      <p class="filter-summary" id="filter-summary" aria-live="polite">
-        显示 {snapshot.total} / {snapshot.total} 条记录
-      </p>
-    </div>
+    <div class="cr-ledger-layout">
+      <details class="cr-filter" data-filter-panel data-enhanced="off" aria-label="筛选活动" open>
+        <summary class="cr-filter-head">
+          <h2>筛选</h2>
+          <span class="cr-filter-toggle" aria-hidden="true">
+            <span class="cr-filter-fold-closed">展开</span>
+            <span class="cr-filter-fold-open">收起</span>
+          </span>
+        </summary>
+        <div class="cr-filter-body">
+          <div class="cr-filter-actions">
+            <p class="cr-filter-count" data-filter-count aria-live="polite">显示全部 {snapshot.total} 条记录</p>
+            <button class="d-btn ghost cr-filter-reset" type="button" data-filter-reset>重置</button>
+          </div>
 
-    {withIndex.map((section) => (
-      <section class="phase-section" data-phase-section={section.key} aria-labelledby={`phase-${section.key}`}>
-        <div class="phase-head">
-          <h2 id={`phase-${section.key}`}>{section.label}</h2>
-          <span class="count">{section.items.length} 条记录 · {section.note}</span>
+          <div class="cr-filter-group">
+          <p class="d-label"><span>类型</span><span>{categories.length} 类</span></p>
+          <div class="d-chipbox" role="group" aria-label="按类型筛选">
+            <button class="d-chip on" type="button" data-filter="category" data-value="" aria-pressed="true">全部</button>
+            {categories.map((c) => (
+              <button class="d-chip" type="button" data-filter="category" data-value={c.name} aria-pressed="false">
+                {c.name}<span class="cr-chip-n">{c.count}</span>
+              </button>
+            ))}
+          </div>
         </div>
-        {section.buckets.length === 0 && (
-          <p class="empty-note">当前快照中没有处于此阶段的活动。</p>
-        )}
-        {section.buckets.map((bucket) => (
-          <div class="month" data-month>
-            <div class="month-head">
-              <span class="m-label">{bucket.label}</span>
-              <span class="m-count">{bucket.count} 条记录</span>
-            </div>
-            <EventRows groups={bucket.groups} startIndex={section.start} />
-          </div>
-        ))}
-      </section>
-    ))}
 
-    <section class="phase-section" data-phase-section="past" aria-labelledby="phase-past">
-      <div class="phase-head">
-        <h2 id="phase-past">已结束</h2>
-        <span class="count">{past.length} 条记录 · 保留用于回顾与数据核对</span>
-      </div>
-      <details class="archive" id="past">
-        <summary class="archive-sum dn-focus">展开已结束的 {past.length} 条记录</summary>
-        {pastBuckets.map((bucket) => (
-          <div class="month" data-month>
-            <div class="month-head">
-              <span class="m-label">{bucket.label}</span>
-              <span class="m-count">{bucket.count} 条记录</span>
-            </div>
-            <EventRows groups={bucket.groups} startIndex={pastStart} />
+        <div class="cr-filter-group">
+          <p class="d-label"><span>来源</span><span>按可信度</span></p>
+          <div class="d-chipbox" role="group" aria-label="按来源筛选">
+            <button class="d-chip on" type="button" data-filter="source-type" data-value="" aria-pressed="true">全部</button>
+            <button class="d-chip" type="button" data-filter="source-type" data-value="ticketing" aria-pressed="false">
+              票务平台<span class="cr-chip-n">{sourceCounts.ticketing}</span>
+            </button>
+            <button class="d-chip" type="button" data-filter="source-type" data-value="social" aria-pressed="false">
+              社交平台<span class="cr-chip-n">{sourceCounts.social}</span>
+            </button>
           </div>
-        ))}
+        </div>
+
+        <div class="cr-filter-group">
+          <p class="d-label"><span>阶段</span><span>日期判定</span></p>
+          <div class="d-chipbox" role="group" aria-label="按阶段筛选">
+            <button class="d-chip on" type="button" data-filter="phase" data-value="" aria-pressed="true">全部</button>
+            <button class="d-chip" type="button" data-filter="phase" data-value="ongoing" aria-pressed="false">
+              进行中<span class="cr-chip-n">{snapshot.ongoing}</span>
+            </button>
+            <button class="d-chip" type="button" data-filter="phase" data-value="upcoming" aria-pressed="false">
+              即将开始<span class="cr-chip-n">{snapshot.upcoming}</span>
+            </button>
+            <button class="d-chip" type="button" data-filter="phase" data-value="past" aria-pressed="false">
+              已结束<span class="cr-chip-n">{snapshot.past}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cr-filter-group">
+          <label class="d-field" for="city-filter">
+            <span class="d-label">城市</span>
+            <select class="d-input" id="city-filter" data-filter="city">
+              <option value="">全部城市</option>
+              {cities.map((c) => <option value={c.name}>{c.name}（{c.count}）</option>)}
+            </select>
+          </label>
+        </div>
+
+        <div class="cr-filter-group">
+          <label class="d-field" for="search-filter">
+            <span class="d-label">搜索</span>
+            <input class="d-input" id="search-filter" type="search" autocomplete="off" placeholder="标题、城市、场地、来源" data-filter="q" />
+          </label>
+        </div>
+
+          <p class="cr-filter-hint">启用 JavaScript 后可组合筛选与搜索；未启用时仍可阅读全部记录。</p>
+        </div>
       </details>
-    </section>
 
-    <p class="empty-note" id="filter-empty" hidden>
-      <strong>没有符合当前筛选条件的记录。</strong>调整上方筛选或点击「重置」查看全部。
-    </p>
+      <div class="cr-ledger-main">
+        <section class="cr-sec" id="ongoing" data-event-section="ongoing">
+          <header class="cr-sec-head">
+            <div>
+              <p class="d-kicker">ONGOING</p>
+              <h2>进行中</h2>
+            </div>
+            <span class="cr-sec-count">{ongoing.length}</span>
+          </header>
+          {byMonth(ongoing).map((m) => (
+            <div class="cr-month" data-month>
+              <h3 class="cr-month-head"><span>{m.label}</span><span data-month-count>{m.count}</span></h3>
+              <EventRows groups={m.groups} />
+            </div>
+          ))}
+        </section>
+
+        <section class="cr-sec" id="upcoming" data-event-section="upcoming">
+          <header class="cr-sec-head">
+            <div>
+              <p class="d-kicker">UPCOMING</p>
+              <h2>即将开始</h2>
+            </div>
+            <span class="cr-sec-count">{upcoming.length}</span>
+          </header>
+          {byMonth(upcoming).map((m) => (
+            <div class="cr-month" data-month>
+              <h3 class="cr-month-head"><span>{m.label}</span><span data-month-count>{m.count}</span></h3>
+              <EventRows groups={m.groups} />
+            </div>
+          ))}
+        </section>
+
+        <details class="cr-archive" id="past" data-archive>
+          <summary>
+            <span class="cr-archive-kicker">ARCHIVE</span>
+            <span class="cr-archive-title">已结束记录</span>
+            <span class="cr-archive-count">{past.length}</span>
+            <span class="cr-archive-action">展开</span>
+          </summary>
+          <div class="cr-archive-body">
+            {past.length > 0 ? byMonth(past).map((m) => (
+              <div class="cr-month" data-month>
+                <h3 class="cr-month-head"><span>{m.label}</span><span data-month-count>{m.count}</span></h3>
+                <EventRows groups={m.groups} />
+              </div>
+            )) : <p class="cr-archive-empty">当前快照没有已结束的记录。这里保留归档入口，未来会按结束日期自动进入。</p>}
+          </div>
+        </details>
+
+        <div class="cr-empty" data-empty hidden>
+          <span class="cr-empty-mark" aria-hidden="true">0</span>
+          <h2>没有匹配的记录</h2>
+          <p>当前筛选组合没有命中。清空条件可以回到全部台账；不会为了填满页面而编造活动。</p>
+          <button class="d-btn" type="button" data-filter-reset>清空筛选</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script>
-    // 渐进增强的客户端筛选：默认状态（无 JS）会完整展示全部记录，
-    // 筛选只在已有 DOM 上切换 hidden，不重排、不重播入场动画。
-    const bar = document.querySelector<HTMLElement>('.filter-bar');
-    if (bar) {
-      const rows = Array.from(document.querySelectorAll<HTMLElement>('.ev'));
-      const months = Array.from(document.querySelectorAll<HTMLElement>('[data-month]'));
-      const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-phase-section]'));
-      const summary = document.getElementById('filter-summary');
-      const empty = document.getElementById('filter-empty');
-      const query = document.getElementById('filter-q') as HTMLInputElement | null;
-      const citySelect = document.getElementById('filter-city') as HTMLSelectElement | null;
+  <script is:inline>
+    (() => {
+      const panel = document.querySelector('[data-filter-panel]');
+      if (!panel) return;
+      const rows = Array.from(document.querySelectorAll('.cr-ev'));
+      const sections = Array.from(document.querySelectorAll('[data-event-section]'));
+      const months = Array.from(document.querySelectorAll('[data-month]'));
+      const archive = document.querySelector('[data-archive]');
+      const empty = document.querySelector('[data-empty]');
+      const countEl = document.querySelector('[data-filter-count]');
+      const resetButtons = Array.from(document.querySelectorAll('[data-filter-reset]'));
+      const buttons = Array.from(panel.querySelectorAll('[data-filter]')).filter((el) => el.tagName === 'BUTTON');
+      const city = panel.querySelector('[data-filter="city"]');
+      const search = panel.querySelector('[data-filter="q"]');
+      const state = { category: '', 'source-type': '', phase: '', city: '', q: '' };
 
-      const state = { category: 'all', 'source-type': 'all', phase: 'all', city: 'all', q: '' };
+      const params = new URLSearchParams(location.search);
+      state.category = params.get('cat') || params.get('category') || '';
+      state['source-type'] = params.get('source') || '';
+      state.phase = params.get('phase') || '';
+      state.city = params.get('city') || '';
+      state.q = params.get('q') || '';
+      if (city) city.value = state.city;
+      if (search) search.value = state.q;
+      // Mobile keeps the ledger visible on first paint; the filter stays one tap away.
+      // Deep-linked filters remain open so the active condition is not hidden.
+      if (window.matchMedia('(max-width: 640px)').matches && !Object.values(state).some(Boolean)) {
+        panel.removeAttribute('open');
+      }
 
-      const readUrl = () => {
-        const params = new URLSearchParams(location.search);
-        const cat = params.get('cat');
-        if (cat) state.category = cat;
-        const phase = params.get('phase');
-        if (phase) state.phase = phase;
+      const syncChips = () => {
+        for (const button of buttons) {
+          const key = button.dataset.filter;
+          const on = state[key] === button.dataset.value;
+          button.classList.toggle('on', on);
+          button.setAttribute('aria-pressed', String(on));
+        }
       };
 
-      const matches = (row: HTMLElement) => {
-        if (state.category !== 'all' && row.dataset.category !== state.category) return false;
-        if (state['source-type'] !== 'all' && row.dataset.sourceType !== state['source-type']) return false;
-        if (state.phase !== 'all' && row.dataset.phase !== state.phase) return false;
-        if (state.city === '__none' && row.dataset.city) return false;
-        if (state.city !== 'all' && state.city !== '__none' && row.dataset.city !== state.city) return false;
-        if (state.q && !(row.dataset.search ?? '').toLowerCase().includes(state.q)) return false;
-        return true;
+      const writeUrl = () => {
+        const next = new URL(location.href);
+        const map = { cat: state.category, source: state['source-type'], phase: state.phase, city: state.city, q: state.q };
+        for (const [key, value] of Object.entries(map)) {
+          if (value) next.searchParams.set(key, value);
+          else next.searchParams.delete(key);
+        }
+        history.replaceState(null, '', next);
       };
 
-      const apply = () => {
+      const visibleIn = (container) => rows.filter((row) => container.contains(row) && !row.hidden).length;
+
+      const apply = (updateUrl = true) => {
+        const q = state.q.trim().toLowerCase();
         let shown = 0;
         for (const row of rows) {
-          const ok = matches(row);
+          const ok =
+            (!state.category || row.dataset.category === state.category) &&
+            (!state['source-type'] || row.dataset.sourceType === state['source-type']) &&
+            (!state.phase || row.dataset.phase === state.phase) &&
+            (!state.city || row.dataset.city === state.city) &&
+            (!q || (row.dataset.search || '').toLowerCase().includes(q));
           row.hidden = !ok;
           if (ok) shown += 1;
         }
+
         for (const month of months) {
-          month.hidden = !month.querySelector('.ev:not([hidden])');
+          month.hidden = visibleIn(month) === 0;
+          const count = month.querySelector('[data-month-count]');
+          if (count) count.textContent = String(visibleIn(month));
         }
         for (const section of sections) {
-          section.hidden = !section.querySelector('.ev:not([hidden])');
+          section.hidden = visibleIn(section) === 0;
         }
-        if (summary) summary.textContent = `显示 ${shown} / ${rows.length} 条记录`;
+        if (archive) {
+          const archiveShown = visibleIn(archive) > 0;
+          archive.hidden = !archiveShown;
+          if (state.phase === 'past') archive.open = true;
+        }
         if (empty) empty.hidden = shown > 0;
+        if (countEl) countEl.textContent = `显示 ${shown} / ${rows.length} 条记录`;
+        syncChips();
+        if (updateUrl) writeUrl();
       };
 
-      const syncChips = () => {
-        for (const chip of bar.querySelectorAll<HTMLButtonElement>('.chip[data-filter]')) {
-          const key = chip.dataset.filter as keyof typeof state;
-          const value = chip.dataset.value ?? 'all';
-          chip.setAttribute('aria-pressed', String(state[key] === value));
-        }
-      };
-
-      for (const chip of bar.querySelectorAll<HTMLButtonElement>('.chip[data-filter]')) {
-        chip.addEventListener('click', () => {
-          const key = chip.dataset.filter as keyof typeof state;
-          state[key] = chip.dataset.value ?? 'all';
-          syncChips();
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          const key = button.dataset.filter;
+          state[key] = state[key] === button.dataset.value ? '' : button.dataset.value;
+          if (key === 'phase' && state.phase === 'past' && archive) archive.open = true;
           apply();
+          const firstVisible = rows.find((row) => !row.hidden);
+          firstVisible?.scrollIntoView({ block: 'nearest' });
         });
       }
 
-      citySelect?.addEventListener('change', () => {
-        state.city = citySelect.value;
-        apply();
-      });
+      city?.addEventListener('change', () => { state.city = city.value; apply(); });
+      search?.addEventListener('input', () => { state.q = search.value; apply(); });
 
-      query?.addEventListener('input', () => {
-        state.q = query.value.trim().toLowerCase();
-        apply();
-      });
-
-      document.getElementById('filter-reset')?.addEventListener('click', () => {
-        state.category = 'all';
-        state['source-type'] = 'all';
-        state.phase = 'all';
-        state.city = 'all';
-        state.q = '';
-        if (query) query.value = '';
-        if (citySelect) citySelect.value = 'all';
-        syncChips();
-        apply();
-      });
-
-      // 深链：#past 打开归档；?cat= / ?phase= 预置筛选。
-      if (location.hash === '#past') {
-        const archive = document.getElementById('past') as HTMLDetailsElement | null;
-        if (archive) archive.open = true;
+      for (const button of resetButtons) {
+        button.addEventListener('click', () => {
+          state.category = '';
+          state['source-type'] = '';
+          state.phase = '';
+          state.city = '';
+          state.q = '';
+          if (city) city.value = '';
+          if (search) search.value = '';
+          if (archive) archive.open = false;
+          apply();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
       }
-      readUrl();
-      syncChips();
-      bar.dataset.enhanced = 'on';
-      apply();
-    }
+
+      if (location.hash === '#past' && archive) archive.open = true;
+      panel.dataset.enhanced = 'on';
+      apply(false);
+    })();
   </script>
 </BaseLayout>
