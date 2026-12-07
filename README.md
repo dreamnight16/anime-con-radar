@@ -29,6 +29,10 @@ Screens below are the current Astro build at 1440×900 (mobile at 390×844), usi
 
 *390 px: the filter panel is collapsed so records come first.*
 
+<img src="./docs/readme/empty.png" alt="ComiRadar empty state at 390 pixels wide: no records match the current filters" width="390">
+
+*390 px empty state: a filter combination with no matches; clearing filters returns to the full ledger.*
+
 ### Data Sources
 
 Bilibili (会员购) · Damai (大麦) · Showstart (秀动) · Maoyan (猫眼) · Piaoxingqiu (票星球) · Yongle (永乐) · ChinaJoy · CIEFC (中国国际动漫节) · Nyato · Weibo (微博)

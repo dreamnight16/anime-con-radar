@@ -29,6 +29,10 @@ Bilibili會員購、大麥、秀動、貓眼、票星球、永樂、ChinaJoy、C
 
 *390 ピクセル：絞り込みパネルは折りたたまれ、レコードが先に表示されます。*
 
+<img src="./docs/readme/empty.png" alt="ComiRadar の 390 ピクセル幅での空状態。現在の絞り込みに一致するレコードがない" width="390">
+
+*390 ピクセルの空状態：条件に一致するレコードがない場合。絞り込みを解除すると台帳全体に戻ります。*
+
 ### データソース
 
 Bilibili (會員購) · Damai (大麥) · Showstart (秀動) · Maoyan (貓眼) · Piaoxingqiu (票星球) · Yongle (永樂) · ChinaJoy · CIEFC (中国国際アニメフェスティバル) · Nyato · Weibo (微博)

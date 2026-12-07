@@ -29,6 +29,10 @@
 
 *390 像素：篩選面板預設折疊，記錄優先出現。*
 
+<img src="./docs/readme/empty.png" alt="ComiRadar 390 像素寬度下的空狀態：目前篩選沒有符合記錄" width="390">
+
+*390 像素空狀態：篩選組合沒有命中記錄；清除篩選回到完整台帳。*
+
 ### 資料來源
 
 Bilibili (會員購) · Damai (大麥) · Showstart (秀動) · Maoyan (貓眼) · Piaoxingqiu (票星球) · Yongle (永樂) · ChinaJoy · CIEFC (中國國際動漫節) · Nyato · Weibo (微博)
