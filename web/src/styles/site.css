@@ -23,6 +23,7 @@
   --sys-content-5: #2d5c7a;
   --sys-content-muted: #626a63;
   --sys-focus: #123f3a;
+  --sys-focus-ring: var(--ref-ink);
   --x-procedural: 0.08;
 }
 
