@@ -1,5 +1,7 @@
 # ComiRadar 对象模型（DNDL 2.0）
 
+> 归档说明：本文记录 DNDL 2.0 迁移阶段的对象模型，保留作历史依据。当前界面使用 DNDL 3.0（Precision Paper），对象映射与验收以 `docs/DNDL-DECISIONS.md`、四语 README 和 `web/public/vendor/dndl3/` 为准。
+
 本文记录 ComiRadar Web 端在 DNDL 2.0 下实际消费的信息对象。对象先于组件：页面与组件只读取下列对象及其派生字段，不各自解释原始 JSON。依据为仓库当前 \`web/src/lib/events.ts\`、\`web/src/data/events.json\` 与 DNDL 2.0 的 LANGUAGE.md / ADOPTION.md / CROSS-PRODUCT.md。
 
 ## 1. 对象总表
