@@ -15,6 +15,7 @@ const cities = cityBuckets().map((city) => {
   return { ...city, activeCount: active.length, next };
 });
 
+const maxCount = Math.max(1, ...cities.map((city) => city.count));
 const activeCities = cities.filter((city) => city.activeCount > 0).length;
 const unparsed = snapshot.total - snapshot.withCity;
 ---
@@ -25,62 +26,61 @@ const unparsed = snapshot.total - snapshot.withCity;
   active="cities"
   crumb="城市"
 >
-  <div class="d-page cr-cities-page">
-    <header class="cr-page-head">
+  <header class="cr-page-head">
+    <div>
+      <p class="d3-kicker">CITIES / INDEX</p>
+      <h1 class="cr-page-head__title">按城市浏览</h1>
+      <p class="cr-page-head__lead">
+        城市名来自抓取文本，方言写法与行政区划可能不完全统一。
+        只有能从公开文本中识别出城市的记录才会进入索引；识别不到的城市不猜。
+      </p>
+    </div>
+    <div class="cr-page-head__side">
+      <div class="cr-metrics">
+        <div class="cr-metric"><b>{cities.length}</b><span>可识别城市</span></div>
+        <div class="cr-metric"><b>{snapshot.withCity}</b><span>已解析记录</span></div>
+        <div class="cr-metric"><b>{unparsed}</b><span>城市待确认</span></div>
+        <div class="cr-metric"><b>{activeCities}</b><span>有未结束活动</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="cr-section" aria-labelledby="city-list-title">
+    <header class="cr-section__head">
       <div>
-        <p class="d-kicker">CITIES / INDEX</p>
-        <h1 class="d-title">按城市浏览</h1>
-        <p class="d-note">
-          城市名来自抓取文本，方言写法与行政区划可能不完全统一。
-          只有能从公开文本中识别出城市的记录才会进入索引；识别不到的城市不猜。
-        </p>
+        <p class="d3-kicker">ORDER / RECORDS</p>
+        <h2 id="city-list-title" class="cr-section__title">城市索引</h2>
       </div>
-      <div class="cr-page-stats">
-        <div><b>{cities.length}</b><span>可识别城市</span></div>
-        <div><b>{snapshot.withCity}</b><span>已解析记录</span></div>
-        <div><b>{unparsed}</b><span>城市待确认</span></div>
-        <div><b>{activeCities}</b><span>有未结束活动</span></div>
-      </div>
+      <p class="cr-section__aside">按记录数降序 · “最近一场”只统计尚未结束的活动</p>
     </header>
 
-    <section class="cr-city-section" aria-labelledby="city-list-title">
-      <header class="cr-section-head">
-        <div>
-          <p class="d-kicker">ORDER / RECORDS</p>
-          <h2 id="city-list-title" class="d-h2">城市索引</h2>
-        </div>
-        <p class="cr-section-note">按记录数降序 · “最近一场”只统计尚未结束的活动</p>
-      </header>
+    <div class="cr-citygrid">
+      {cities.map((city) => (
+        <a class="cr-citygrid__card" href={`/city/${city.slug}/`}>
+          <span class="cr-citygrid__name">{city.name}</span>
+          <span class="cr-citygrid__meta">
+            <span>{city.count} 条</span>
+            <span>{city.activeCount > 0 ? `${city.activeCount} 场尚未结束` : '当前没有未结束的活动'}</span>
+          </span>
+          <span class="cr-citygrid__next">
+            {city.next
+              ? <>最近 {shortDate(city.next.startDate)} {dateParts(city.next.startDate).weekday}</>
+              : <>仅保留历史记录</>}
+          </span>
+          <span class="cr-citygrid__bar" aria-hidden="true" style={`--cr-w: ${(city.count / maxCount) * 100}%`}><i></i></span>
+        </a>
+      ))}
+    </div>
 
-      <div class="cr-city-grid">
-        {cities.map((city) => (
-          <a class="cr-city-cell" href={`/city/${city.slug}/`}>
-            <span class="cr-city-cell-top">
-              <span class="cr-city-name">{city.name}</span>
-              <span class="cr-city-count">{city.count} 条</span>
-            </span>
-            <span class="cr-city-active">
-              {city.activeCount > 0 ? `${city.activeCount} 场尚未结束` : '当前没有未结束的活动'}
-            </span>
-            <span class="cr-city-next">
-              {city.next
-                ? <>最近 {shortDate(city.next.startDate)} {dateParts(city.next.startDate).weekday}<i aria-hidden="true">↗</i></>
-                : <>仅保留历史记录</>}
-            </span>
-          </a>
-        ))}
+    {unparsed > 0 && (
+      <div class="cr-note">
+        <p class="d3-kicker">UNPARSED / {unparsed}</p>
+        <p>
+          <strong>另有 {unparsed} 条记录没有城市信息。</strong>
+          它们来自社交平台动态，正文里没有可识别的城市名，因此不会出现在城市索引中，
+          但仍完整保留在<a href="/events/">全部活动</a>里。{RELIABILITY_NOTE.unverified}
+        </p>
       </div>
-
-      {unparsed > 0 && (
-        <div class="cr-unparsed">
-          <p class="d-kicker">UNPARSED / {unparsed}</p>
-          <p>
-            <strong>另有 {unparsed} 条记录没有城市信息。</strong>
-            它们来自社交平台动态，正文里没有可识别的城市名，因此不会出现在城市索引中，
-            但仍完整保留在<a href="/events/">全部活动</a>里。{RELIABILITY_NOTE.unverified}
-          </p>
-        </div>
-      )}
-    </section>
-  </div>
+    )}
+  </section>
 </BaseLayout>

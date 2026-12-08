@@ -68,6 +68,10 @@ npm run dev     # 本地預覽
 
 定時工作流會把匯出的檔案複製到 `web/src/data/events.json` 並提交；建置由該快照自行執行。本地執行時請先手動複製。
 
+### 設計
+
+前端採用 DNDL 3.0（Precision Paper）。`web/public/vendor/dndl3/` 存放自 dreamnight-design 原樣複製的固定層 `tokens.css`、`dndl.css`、`js/dndl.js` 與 `assets/fonts`；頁面樣式在 `web/src/styles/site.css`，只消費 `var(--d3-*)`，產品類別統一 `cr-` 前綴。介面為直角、四字體角色、控制項高 28/32/40/48，動效只解釋狀態。偏離項目記錄於 [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md)。
+
 ## Docker
 
 ```bash

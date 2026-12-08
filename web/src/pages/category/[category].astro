@@ -4,7 +4,6 @@ import EventRows from '../../components/EventRows.astro';
 import {
   byMonth,
   categoryBuckets,
-  categoryColor,
   categoryEn,
   categorySlug,
   cityBuckets,
@@ -58,88 +57,93 @@ const pastStart = cursor;
   active="events"
   crumb={name}
 >
-  <div class="d-page cr-category-page" style={`--cr-tone: ${categoryColor(name)}`}>
-    <a class="cr-back" href="/events/">← 返回活动台账</a>
+  <p class="cr-detail-back"><a class="d3-btn d3-btn--ghost d3-btn--sm" href="/events/">← 返回活动台账</a></p>
 
-    <header class="cr-page-head cr-category-head">
-      <div>
-        <p class="d-kicker">{categoryEn(name)} / {name}</p>
-        <h1 class="d-title">{name}</h1>
-        <p class="d-note">
-          尚未结束 {ongoing.length + upcoming.length} 场：进行中 {ongoing.length} 场、即将开始 {upcoming.length} 场、已结束 {past.length} 场；共 {meta.count} 条记录。
-          {topCities.length > 0 && <>尚未结束的记录主要分布在：{topCities.slice(0, 5).map(([c, n]) => `${c} ${n}`).join(' · ')}。</>}
-        </p>
+  <header class="cr-page-head">
+    <div>
+      <p class="d3-kicker">{categoryEn(name)} / {name}</p>
+      <h1 class="cr-page-head__title">{name}</h1>
+      <p class="cr-page-head__lead">
+        尚未结束 {ongoing.length + upcoming.length} 场：进行中 {ongoing.length} 场、即将开始 {upcoming.length} 场、已结束 {past.length} 场；共 {meta.count} 条记录。
+        {topCities.length > 0 && <>尚未结束的记录主要分布在：{topCities.slice(0, 5).map(([c, n]) => `${c} ${n}`).join(' · ')}。</>}
+      </p>
+    </div>
+    <div class="cr-page-head__side">
+      <div class="cr-metrics">
+        <div class="cr-metric"><b>{meta.count}</b><span>全部记录</span></div>
+        <div class="cr-metric"><b>{ongoing.length}</b><span>进行中</span></div>
+        <div class="cr-metric"><b>{upcoming.length}</b><span>即将开始</span></div>
+        <div class="cr-metric"><b>{past.length}</b><span>已结束</span></div>
       </div>
-      <div class="cr-page-stats">
-        <div><b>{meta.count}</b><span>全部记录</span></div>
-        <div><b>{ongoing.length}</b><span>进行中</span></div>
-        <div><b>{upcoming.length}</b><span>即将开始</span></div>
-        <div><b>{past.length}</b><span>已结束</span></div>
-      </div>
-    </header>
+    </div>
+  </header>
 
-    {topCities.length > 0 && (
-      <nav class="cr-city-links" aria-label={`${name} 的城市入口`}>
-        <span class="d-kicker">BY CITY</span>
+  {topCities.length > 0 && (
+    <nav aria-label={`${name} 的城市入口`} class="cr-catnav">
+      <p class="d3-kicker">BY CITY</p>
+      <div class="cr-cities">
         {topCities
           .filter(([c]) => slugOf.has(c))
           .slice(0, 6)
           .map(([c, n]) => (
-            <a class="cr-city-link" href={`/city/${slugOf.get(c)}/`}>{c} <span>{n}</span></a>
+            <a class="cr-city" href={`/city/${slugOf.get(c)}/`}>
+              <span class="cr-city__name">{c}</span>
+              <span class="cr-city__count">{n} 条</span>
+            </a>
           ))}
-      </nav>
-    )}
+      </div>
+    </nav>
+  )}
 
-    {withIndex.map((section) => (
-      <section class="cr-phase-section" data-phase-section={section.key} aria-labelledby={`k-${section.key}`}>
-        <header class="cr-section-head">
-          <div>
-            <h2 id={`k-${section.key}`} class="d-h2">{section.label}</h2>
-            <p class="cr-section-note">{section.note}</p>
+  {withIndex.map((section) => (
+    <section class="cr-sec" data-phase-section={section.key} aria-labelledby={`k-${section.key}`}>
+      <header class="cr-sec__head">
+        <div>
+          <h2 id={`k-${section.key}`}>{section.label}</h2>
+          <p class="cr-section__aside">{section.note}</p>
+        </div>
+        <span class="cr-sec__count">{section.items.length}</span>
+      </header>
+      {section.buckets.length === 0 && (
+        <p class="cr-note">当前快照中没有处于此阶段的 {name} 记录。</p>
+      )}
+      {section.buckets.map((bucket) => (
+        <div class="cr-month">
+          <div class="cr-month__head">
+            <span>{bucket.label}</span>
+            <span>{bucket.count} 条记录</span>
           </div>
-          <span class="cr-section-count">{section.items.length} 条</span>
-        </header>
-        {section.buckets.length === 0 && (
-          <p class="cr-empty-note">当前快照中没有处于此阶段的 {name} 记录。</p>
-        )}
-        {section.buckets.map((bucket) => (
+          <EventRows groups={bucket.groups} startIndex={section.start} />
+        </div>
+      ))}
+    </section>
+  ))}
+
+  {past.length > 0 && (
+    <section class="cr-sec" aria-labelledby="k-past">
+      <header class="cr-sec__head">
+        <div>
+          <h2 id="k-past">已结束</h2>
+          <p class="cr-section__aside">保留用于回顾</p>
+        </div>
+        <span class="cr-sec__count">{past.length}</span>
+      </header>
+      <details class="cr-archive">
+        <summary class="cr-archive__sum">展开已结束的 {past.length} 条记录</summary>
+        {pastBuckets.map((bucket) => (
           <div class="cr-month">
-            <div class="cr-month-head">
-              <span class="cr-month-label">{bucket.label}</span>
-              <span class="cr-month-count">{bucket.count} 条记录</span>
+            <div class="cr-month__head">
+              <span>{bucket.label}</span>
+              <span>{bucket.count} 条记录</span>
             </div>
-            <EventRows groups={bucket.groups} startIndex={section.start} />
+            <EventRows groups={bucket.groups} startIndex={pastStart} />
           </div>
         ))}
-      </section>
-    ))}
+      </details>
+    </section>
+  )}
 
-    {past.length > 0 && (
-      <section class="cr-phase-section" aria-labelledby="k-past">
-        <header class="cr-section-head">
-          <div>
-            <h2 id="k-past" class="d-h2">已结束</h2>
-            <p class="cr-section-note">保留用于回顾</p>
-          </div>
-          <span class="cr-section-count">{past.length} 条</span>
-        </header>
-        <details class="cr-archive">
-          <summary class="cr-archive-sum">展开已结束的 {past.length} 条记录</summary>
-          {pastBuckets.map((bucket) => (
-            <div class="cr-month">
-              <div class="cr-month-head">
-                <span class="cr-month-label">{bucket.label}</span>
-                <span class="cr-month-count">{bucket.count} 条记录</span>
-              </div>
-              <EventRows groups={bucket.groups} startIndex={pastStart} />
-            </div>
-          ))}
-        </details>
-      </section>
-    )}
-
-    <p class="cr-page-aside cr-page-aside-end">
-      分类由标题与正文规则推断，不是平台官方字段；分类边界可讨论，记录本身不改写。
-    </p>
-  </div>
+  <p class="cr-note">
+    分类由标题与正文规则推断，不是平台官方字段；分类边界可讨论，记录本身不改写。
+  </p>
 </BaseLayout>

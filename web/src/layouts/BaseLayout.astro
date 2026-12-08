@@ -18,109 +18,111 @@ const {
 } = Astro.props;
 
 const nav = [
-  { key: 'home', href: '/', label: '总览', icon: 'M4 11.5 12 4l8 7.5M6.5 10.5V20h11v-9.5' },
-  { key: 'events', href: '/events/', label: '全部活动', icon: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' },
-  { key: 'cities', href: '/cities/', label: '城市', icon: 'M4 20h16M6 20V9l6-4 6 4v11M9 12h.01M15 12h.01M9 16h.01M15 16h.01' },
-  { key: 'data', href: '/data/', label: '数据说明', icon: 'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M8 16v4' },
+  { key: 'home', href: '/', label: '总览', en: 'OVERVIEW' },
+  { key: 'events', href: '/events/', label: '活动台账', en: 'LEDGER' },
+  { key: 'cities', href: '/cities/', label: '城市', en: 'CITIES' },
+  { key: 'data', href: '/data/', label: '数据说明', en: 'DATA' },
 ] as const;
 
 const current = nav.find((item) => item.key === active)?.label ?? '总览';
+const index = String(nav.findIndex((item) => item.key === active) + 1).padStart(2, '0');
 const stamp = snapshotTimes(snapshot.pendingScrapedAt);
 const stampLabel = stamp ? `快照 ${stamp.cst.slice(0, 16)}` : '无抓取时间';
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="paper">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f4ecd9" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ecece6" />
     <title>{title}</title>
-    <link rel="stylesheet" href="/vendor/dndl/dndl.css" />
-    <script src="/vendor/dndl/dndl.js" defer></script>
+    <link rel="stylesheet" href="/vendor/dndl3/tokens.css" />
+    <link rel="stylesheet" href="/vendor/dndl3/dndl.css" />
+    <script src="/vendor/dndl3/js/dndl.js" defer></script>
   </head>
-  <body data-product="comiradar">
-    <a class="skip" href="#main">跳至主要内容</a>
+  <body class="d3-app">
+    <a class="d3-skip-link" href="#main">跳到主内容</a>
 
-    <div class="d-shell">
-      <nav class="d-rail" aria-label="主导航">
-        <a class="d-mark" href="/" aria-label="ComiRadar 首页"><i></i></a>
-        {nav.map((item) => (
-          <a
-            class:list={['d-rbtn', { on: active === item.key }]}
-            href={item.href}
-            aria-current={active === item.key ? 'page' : undefined}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
-            <span>{item.label}</span>
+    <aside class="d3-rail" aria-label="ComiRadar 站点索引">
+      <a class="d3-rail__mark" href="/" aria-label="ComiRadar 首页">漫</a>
+      <span class="d3-rail__label" aria-hidden="true">ComiRadar · Anime Convention Radar · 3.0</span>
+      <nav class="d3-rail__index" aria-label="页面索引">
+        {nav.map((item, i) => (
+          <a href={item.href} aria-current={active === item.key ? 'page' : undefined} aria-label={`${item.label} · ${item.en}`}>
+            <span class="cr-rail-num">{String(i + 1).padStart(2, '0')}</span>
           </a>
         ))}
-        <div class="d-rfoot">
-          <span class="cr-rail-ver">DNDL<br />2.0</span>
-          <a class="cr-rail-gh" href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库">GH</a>
-        </div>
       </nav>
+      <span class="d3-rail__status" aria-hidden="true"></span>
+    </aside>
 
-      <div class="d-stage">
-        <header class="d-top">
-          <div class="d-crumb">
-            <a href="/">COMIRADAR</a>
-            <span aria-hidden="true">/</span>
-            <b>{crumb ?? current}</b>
-          </div>
-          <div class="d-topact">
-            <span class="d-mini cr-topstamp">{stampLabel}</span>
-            <a class="d-mini" href="/data/">数据说明</a>
-            <a class="d-mini icon" href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-2.85 17.54c.45.08.62-.2.62-.44v-1.7c-2.5.54-3.03-1.06-3.03-1.06-.4-1.04-1-1.32-1-1.32-.82-.56.06-.55.06-.55.9.06 1.38.93 1.38.93.8 1.38 2.1.98 2.62.75.08-.58.32-.98.58-1.2-2-.23-4.1-1-4.1-4.45 0-.98.35-1.78.93-2.4-.1-.23-.4-1.15.08-2.4 0 0 .75-.24 2.47.92A8.6 8.6 0 0 1 12 6.8c.76 0 1.53.1 2.25.3 1.72-1.16 2.47-.92 2.47-.92.48 1.25.18 2.17.09 2.4.58.62.93 1.42.93 2.4 0 3.46-2.1 4.22-4.1 4.44.32.28.6.83.6 1.67v2.47c0 .24.17.53.62.44A9 9 0 0 0 12 3Z" /></svg>
+    <div class="d3-frame">
+      <header class="d3-topbar">
+        <a class="d3-topbar__brand" href="/">漫 <span class="cr-brand-sub">COMIRADAR / {index} · {crumb ?? current}</span></a>
+        <nav class="d3-topbar__nav" aria-label="主导航">
+          {nav.map((item, i) => (
+            <a class="d3-topbar__link" href={item.href} aria-current={active === item.key ? 'page' : undefined}>
+              {String(i + 1).padStart(2, '0')} <span class="cr-nav-label">{item.label}</span>
             </a>
-          </div>
-        </header>
+          ))}
+        </nav>
+        <span class="d3-topbar__spacer"></span>
+        <span class="d3-topbar__meta cr-topstamp">{stampLabel}</span>
+        <button
+          class="d3-btn d3-btn--ghost d3-btn--sm d3-btn--icon"
+          type="button"
+          data-theme-toggle
+          data-theme-label="主题"
+          aria-label="切换纸面 / 终端主题"
+          data-tooltip="纸面 / 终端"
+          data-tooltip-pos="bottom"
+        >◐</button>
+      </header>
 
-        <main id="main" tabindex="-1" class="d-main">
-          <slot />
-        </main>
+      <main id="main"><div class="d3-page"><slot /></div></main>
 
-        <footer class="cr-footer">
-          <div class="cr-footer-grid">
-            <section>
-              <p class="cr-footer-mark">COMIRADAR</p>
-              <p class="cr-footer-copy">
-                全国漫展、同人展与 ACG 演出的公开活动台账。数据由
-                <a href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">anime-con-radar</a>
-                管线每日整理，站点是构建时快照，不发起实时请求。
-              </p>
-            </section>
-            <section>
-              <h2>当前快照</h2>
-              <p>{stamp ? <>{stamp.cst}<br />{stamp.utc}</> : '数据中未提供抓取时间'}</p>
-              <p>{snapshot.total} 条记录 · 进行中 {snapshot.ongoing} · 即将开始 {snapshot.upcoming} · 已结束 {snapshot.past}</p>
-            </section>
-            <section>
-              <h2>索引</h2>
-              <ul>
-                <li><a href="/events/">全部活动</a></li>
-                <li><a href="/cities/">城市索引</a></li>
-                <li><a href="/data/">数据来源与可信度</a></li>
-              </ul>
-            </section>
-            <section>
-              <h2>项目</h2>
-              <ul>
-                <li><a href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a></li>
-                <li><a href="https://dreamnight.net.cn" target="_blank" rel="noopener noreferrer">DreamNight ↗</a></li>
-                <li><span class="cr-footer-note">DNDL 2.0 · 实色硬边</span></li>
-              </ul>
-            </section>
+      <footer class="cr-footer">
+        <div class="cr-footer__main">
+          <div>
+            <p class="d3-kicker d3-kicker--plain">COMIRADAR · 漫展雷达</p>
+            <p class="d3-small d3-mt-2 cr-footer__note">
+              全国漫展、同人展与 ACG 演出的公开活动台账。数据由
+              <a href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">anime-con-radar</a>
+              管线每日整理，站点是构建时快照，不发起实时请求。
+            </p>
           </div>
-        </footer>
-      </div>
+          <div>
+            <p class="cr-footer__kicker">当前快照</p>
+            <p class="d3-small">{stamp ? <>{stamp.cst}<br />{stamp.utc}</> : '数据中未提供抓取时间'}</p>
+            <p class="d3-small cr-footer__dim">{snapshot.total} 条记录 · 进行中 {snapshot.ongoing} · 即将开始 {snapshot.upcoming} · 已结束 {snapshot.past}</p>
+          </div>
+          <nav class="cr-footer__links" aria-label="页脚导航">
+            <p class="cr-footer__kicker">索引</p>
+            <a href="/events/">全部活动</a>
+            <a href="/cities/">城市索引</a>
+            <a href="/data/">数据来源与可信度</a>
+          </nav>
+          <div>
+            <p class="cr-footer__kicker">项目</p>
+            <a class="cr-footer__link" href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+            <a class="cr-footer__link" href="https://dreamnight.net.cn" target="_blank" rel="noopener noreferrer">DreamNight ↗</a>
+            <p class="d3-small cr-footer__dim">DNDL 3.0 · Precision Paper</p>
+          </div>
+        </div>
+        <p class="cr-footer__meta">
+          <span>静态构建 · 无实时接口</span>
+          <span>数据来自公开票务与社交页面</span>
+          <span>字段缺失时明确标注，不补造</span>
+        </p>
+      </footer>
     </div>
 
     <script is:inline>
       // 片段导航只滚动，不移动焦点；主动把焦点交给 main，读屏与后续 Tab 才从正文开始。
-      const skipLink = document.querySelector('.skip');
+      const skipLink = document.querySelector('.d3-skip-link');
       const mainRegion = document.getElementById('main');
       skipLink?.addEventListener('click', () => mainRegion?.focus());
 

@@ -68,6 +68,10 @@ npm run dev     # local preview
 
 The scheduled workflow copies the exported file to `web/src/data/events.json` and commits it; build the site from that snapshot. For a local run, copy the export there first.
 
+### Design
+
+The frontend uses DNDL 3.0 (Precision Paper). `web/public/vendor/dndl3/` holds the frozen fixed layer — `tokens.css`, `dndl.css`, `js/dndl.js` and `assets/fonts` — copied unchanged from dreamnight-design. Page styles live in `web/src/styles/site.css`, consume only `var(--d3-*)`, and product classes are prefixed `cr-`. Corners are square, fonts keep four roles, controls are 28/32/40/48 high, and motion only explains state. Deviations are recorded in [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md).
+
 ## Docker
 
 ```bash

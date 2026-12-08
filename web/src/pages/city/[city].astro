@@ -46,84 +46,84 @@ const activeCount = ongoing.length + upcoming.length;
   active="cities"
   crumb={name}
 >
-  <div class="d-page cr-city-page">
-    <a class="cr-back" href="/cities/">← 返回城市索引</a>
+  <p class="cr-detail-back"><a class="d3-btn d3-btn--ghost d3-btn--sm" href="/cities/">← 返回城市索引</a></p>
 
-    <header class="cr-page-head cr-city-head">
-      <div>
-        <p class="d-kicker">CITY / {citySlug(name).toUpperCase()}</p>
-        <h1 class="d-title">{name}</h1>
-        <p class="d-note">
-          共 {inCity.length} 条记录，其中尚未结束 {activeCount} 条。
-          {nextDate
-            ? `最近一场于 ${dateParts(nextDate).m} 月 ${dateParts(nextDate).d} 日（${dateParts(nextDate).weekday}）开始。`
-            : '当前没有尚未结束的记录。'}
-        </p>
+  <header class="cr-page-head">
+    <div>
+      <p class="d3-kicker">CITY / {citySlug(name).toUpperCase()}</p>
+      <h1 class="cr-page-head__title">{name}</h1>
+      <p class="cr-page-head__lead">
+        共 {inCity.length} 条记录，其中尚未结束 {activeCount} 条。
+        {nextDate
+          ? `最近一场于 ${dateParts(nextDate).m} 月 ${dateParts(nextDate).d} 日（${dateParts(nextDate).weekday}）开始。`
+          : '当前没有尚未结束的记录。'}
+      </p>
+    </div>
+    <div class="cr-page-head__side">
+      <div class="cr-metrics">
+        <div class="cr-metric"><b>{inCity.length}</b><span>全部记录</span></div>
+        <div class="cr-metric"><b>{ongoing.length}</b><span>进行中</span></div>
+        <div class="cr-metric"><b>{upcoming.length}</b><span>即将开始</span></div>
+        <div class="cr-metric"><b>{past.length}</b><span>已结束</span></div>
       </div>
-      <div class="cr-page-stats">
-        <div><b>{inCity.length}</b><span>全部记录</span></div>
-        <div><b>{ongoing.length}</b><span>进行中</span></div>
-        <div><b>{upcoming.length}</b><span>即将开始</span></div>
-        <div><b>{past.length}</b><span>已结束</span></div>
-      </div>
-    </header>
+    </div>
+  </header>
 
-    <p class="cr-page-aside">
-      城市名来自抓取文本，可能包含方言或行政区划写法差异。没有可靠城市字段的记录不会强行归入这里。
-    </p>
+  <p class="cr-note">
+    城市名来自抓取文本，可能包含方言或行政区划写法差异。没有可靠城市字段的记录不会强行归入这里。
+  </p>
 
-    {withIndex.map((section) => (
-      <section class="cr-phase-section" data-phase-section={section.key} aria-labelledby={`c-${section.key}`}>
-        <header class="cr-section-head">
-          <div>
-            <h2 id={`c-${section.key}`} class="d-h2">{section.label}</h2>
-            <p class="cr-section-note">{section.note}</p>
+  {withIndex.map((section) => (
+    <section class="cr-sec" data-phase-section={section.key} aria-labelledby={`c-${section.key}`}>
+      <header class="cr-sec__head">
+        <div>
+          <h2 id={`c-${section.key}`}>{section.label}</h2>
+          <p class="cr-section__aside">{section.note}</p>
+        </div>
+        <span class="cr-sec__count">{section.items.length}</span>
+      </header>
+      {section.buckets.length === 0 && (
+        <p class="cr-note">当前快照中没有处于此阶段的 {name} 记录。</p>
+      )}
+      {section.buckets.map((bucket) => (
+        <div class="cr-month">
+          <div class="cr-month__head">
+            <span>{bucket.label}</span>
+            <span data-month-count>{bucket.count} 条记录</span>
           </div>
-          <span class="cr-section-count">{section.items.length} 条</span>
-        </header>
-        {section.buckets.length === 0 && (
-          <p class="cr-empty-note">当前快照中没有处于此阶段的 {name} 记录。</p>
-        )}
-        {section.buckets.map((bucket) => (
+          <EventRows groups={bucket.groups} startIndex={section.start} />
+        </div>
+      ))}
+    </section>
+  ))}
+
+  {past.length > 0 && (
+    <section class="cr-sec" aria-labelledby="c-past">
+      <header class="cr-sec__head">
+        <div>
+          <h2 id="c-past">已结束</h2>
+          <p class="cr-section__aside">保留用于回顾</p>
+        </div>
+        <span class="cr-sec__count">{past.length}</span>
+      </header>
+      <details class="cr-archive">
+        <summary class="cr-archive__sum">展开已结束的 {past.length} 条记录</summary>
+        {pastBuckets.map((bucket) => (
           <div class="cr-month">
-            <div class="cr-month-head">
-              <span class="cr-month-label">{bucket.label}</span>
-              <span class="cr-month-count">{bucket.count} 条记录</span>
+            <div class="cr-month__head">
+              <span>{bucket.label}</span>
+              <span>{bucket.count} 条记录</span>
             </div>
-            <EventRows groups={bucket.groups} startIndex={section.start} />
+            <EventRows groups={bucket.groups} startIndex={pastStart} />
           </div>
         ))}
-      </section>
-    ))}
+      </details>
+    </section>
+  )}
 
-    {past.length > 0 && (
-      <section class="cr-phase-section" aria-labelledby="c-past">
-        <header class="cr-section-head">
-          <div>
-            <h2 id="c-past" class="d-h2">已结束</h2>
-            <p class="cr-section-note">保留用于回顾</p>
-          </div>
-          <span class="cr-section-count">{past.length} 条</span>
-        </header>
-        <details class="cr-archive">
-          <summary class="cr-archive-sum">展开已结束的 {past.length} 条记录</summary>
-          {pastBuckets.map((bucket) => (
-            <div class="cr-month">
-              <div class="cr-month-head">
-                <span class="cr-month-label">{bucket.label}</span>
-                <span class="cr-month-count">{bucket.count} 条记录</span>
-              </div>
-              <EventRows groups={bucket.groups} startIndex={pastStart} />
-            </div>
-          ))}
-        </details>
-      </section>
-    )}
-
-    <p class="cr-page-aside cr-page-aside-end">
-      {nextDate
-        ? <>下一场：<a href={`/events/?city=${encodeURIComponent(name)}`}>{shortDate(nextDate)} {dateParts(nextDate).weekday} →</a></>
-        : <>可以回到 <a href="/events/">全部活动</a> 浏览其他城市。</>}
-    </p>
-  </div>
+  <p class="cr-note">
+    {nextDate
+      ? <>下一场：<a href={`/events/?city=${encodeURIComponent(name)}`}>{shortDate(nextDate)} {dateParts(nextDate).weekday} →</a></>
+      : <>可以回到 <a href="/events/">全部活动</a> 浏览其他城市。</>}
+  </p>
 </BaseLayout>

@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   categoryBuckets,
   cityBuckets,
-  categoryColor,
   dateParts,
   eventPath,
   featuredEvent,
@@ -45,185 +44,188 @@ const nextInCity = (groups: typeof cities[number]['groups']) => {
 ---
 
 <BaseLayout title="ComiRadar 漫展雷达 — 全国漫展、同人展与 ACG 演出" active="home">
-  <div class="d-page cr-home">
-    <header class="d-head cr-home-head">
-      <div class="cr-home-title">
-        <p class="d-kicker">全国同人活动雷达 / COMIRADAR</p>
-        <p class="cr-display" aria-hidden="true">COMIRADAR</p>
-        <h1 class="cr-home-h1">把下一场，<br />写进日历。</h1>
-        <p class="cr-home-lede">
-          抓取票务平台与社交平台的公开动态，合成一份可核对的活动台账：
-          日期、城市、场地、票价与购票入口，并如实标注每条记录的可信度。
-        </p>
-      </div>
-      <div class="d-side cr-home-side">
-        <div class="d-stats cr-home-stats">
-          <div class="d-stat"><b>{snapshot.total}</b><span>条有效记录</span></div>
-          <div class="d-stat"><b>{snapshot.ongoing}</b><span>进行中</span></div>
-          <div class="d-stat"><b>{snapshot.cityCount}</b><span>个城市</span></div>
-          <div class="d-stat"><b>{snapshot.withCity}</b><span>条有城市</span></div>
-        </div>
-        <p class="cr-snapshot">
-          {stamp ? <>数据快照 {stamp.cst}<br />{stamp.utc}</> : '数据中未提供抓取时间'}
-        </p>
-      </div>
-    </header>
-
-    {feature && featureTitle && featureParts && (
-      <section class="cr-feature" aria-labelledby="feature-title">
-        <div class="cr-feature-shell">
-          <div class="cr-feature-main cam-tilt" style="--d:.22">
-            <p class="cr-feature-kicker">
-              <span class="cr-spark" aria-hidden="true"></span>
-              NEXT RECORD / {featurePhase === 'ongoing' ? '正在进行' : phaseNote(feature)}
-            </p>
-            <div class="cr-feature-date">
-              <b>{featureParts.d}</b>
-              <span>{featureParts.m} 月<br />{featureParts.weekday}</span>
-            </div>
-            <h2 id="feature-title" class="cr-feature-title">{featureTitle.headline}</h2>
-            {featureTitle.excerpt && <p class="cr-feature-excerpt">{featureTitle.excerpt}</p>}
-            <p class="cr-feature-meta">
-              <span class="cr-tone-label" style={`--cr-tone: ${categoryColor(feature.category)}`}>{feature.category}</span>
-              <span>{feature.city || '城市待确认'}</span>
-              {featureVenue && <span>{featureVenue}</span>}
-              <span>{featureSource} · {featureReliability?.short}</span>
-            </p>
-            <div class="cr-feature-actions">
-              <a class="d-btn" href={featureHref}>打开活动记录 →</a>
-              {feature.ticketUrl && (
-                <a class="d-btn soft" href={feature.ticketUrl} target="_blank" rel="noopener noreferrer">票务平台 ↗</a>
-              )}
-            </div>
-          </div>
-
-          <aside class="cr-feature-side" aria-labelledby="load-title">
-            <div>
-              <p class="d-kicker" id="load-title">30 日负荷 / LOAD</p>
-              <p class="cr-load-note">每一格是一天；数字是当天在展/在演的记录数，空格不是缺失，是当天为 0。</p>
-            </div>
-            <ol class="cr-beat" aria-label="未来 30 天每日活动数">
-              {days.map((d) => (
-                <li
-                  class:list={['cr-beat-cell', { 'is-empty': d.count === 0 }]}
-                  style={`--cr-load: ${Math.min(1, d.count / maxLoad)}`}
-                  aria-label={`${d.month} 月 ${d.day} 日，${d.count} 场`}
-                >
-                  <span class="cr-beat-day">{d.day}</span>
-                  <span class="cr-beat-n">{d.count || '·'}</span>
-                  <i aria-hidden="true"></i>
-                </li>
-              ))}
-            </ol>
-            <div class="cr-feature-sidefoot">
-              <span>峰值 {maxLoad} 场/日</span>
-              <span>数据源 {sources.length}</span>
-            </div>
-          </aside>
-        </div>
-      </section>
-    )}
-
-    <section class="cr-band" aria-label="记录阶段统计">
-      <a class="cr-band-item" href="/events/#ongoing">
-        <span class="cr-band-num">{snapshot.ongoing}</span>
-        <span class="cr-band-copy"><b>进行中</b><small>今天仍在展期或演出周期内</small></span>
-        <span class="cr-band-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="cr-band-item" href="/events/#upcoming">
-        <span class="cr-band-num">{snapshot.upcoming}</span>
-        <span class="cr-band-copy"><b>即将开始</b><small>开始日期在今天之后</small></span>
-        <span class="cr-band-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="cr-band-item" href="/events/#past">
-        <span class="cr-band-num">{snapshot.past}</span>
-        <span class="cr-band-copy"><b>已结束</b><small>只归档，不混进当前列表</small></span>
-        <span class="cr-band-arrow" aria-hidden="true">↗</span>
-      </a>
-    </section>
-
-    <section class="cr-section" aria-labelledby="cat-title">
-      <header class="cr-section-head">
-        <div>
-          <p class="d-kicker">INDEX 01 / TYPE</p>
-          <h2 id="cat-title" class="d-h2">按类型进入</h2>
-        </div>
-        <a class="d-btn ghost" href="/events/">全部 {snapshot.total} 条 →</a>
-      </header>
-      <div class="cr-cat-list">
-        {categories.map((c) => (
-          <a class="cr-cat" href={`/category/${c.slug}/`} style={`--cr-tone: ${c.color}`}>
-            <span class="cr-cat-en">{c.en}</span>
-            <span class="cr-cat-name">{c.name}</span>
-            <span class="cr-cat-count">{c.count}</span>
-            <span class="cr-cat-bar" aria-hidden="true" style={`--cr-w: ${(c.count / maxCategory) * 100}%`}></span>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <section class="cr-section" aria-labelledby="city-title">
-      <header class="cr-section-head">
-        <div>
-          <p class="d-kicker">INDEX 02 / CITY</p>
-          <h2 id="city-title" class="d-h2">城市索引</h2>
-        </div>
-        <a class="d-btn ghost" href="/cities/">全部城市 →</a>
-      </header>
-      <div class="cr-city-list">
-        {cities.slice(0, 8).map((c) => {
-          const next = nextInCity(c.groups);
-          return (
-            <a class="cr-city" href={`/city/${c.slug}/`}>
-              <span class="cr-city-name">{c.name}</span>
-              <span class="cr-city-count">{c.count} 条</span>
-              <span class="cr-city-next">{next ? `下一场 ${shortDate(next.startDate)}` : '暂未排期'}</span>
-            </a>
-          );
-        })}
-      </div>
-      <p class="cr-footnote">
-        {unparsedCity} 条记录尚未解析出城市，不会硬塞进城市索引；它们仍完整保留在
-        <a href="/events/">活动台账</a>。
+  <header class="cr-hero">
+    <div>
+      <p class="d3-kicker">全国同人活动雷达 / COMIRADAR</p>
+      <p class="cr-hero__display" aria-hidden="true">COMIRADAR</p>
+      <h1 class="cr-hero__title">把下一场，<br />写进日历。</h1>
+      <p class="cr-hero__lead">
+        抓取票务平台与社交平台的公开动态，合成一份可核对的活动台账：
+        日期、城市、场地、票价与购票入口，并如实标注每条记录的可信度。
       </p>
-    </section>
+      <div class="cr-hero__actions">
+        <a class="d3-btn d3-btn--primary" href="/events/">打开活动台账 →</a>
+        <a class="d3-btn d3-btn--outline" href="/cities/">按城市浏览</a>
+      </div>
+    </div>
+    <div class="cr-hero__side">
+      <div class="cr-stats">
+        <div class="cr-stat"><b>{snapshot.total}</b><span>条有效记录</span></div>
+        <div class="cr-stat"><b>{snapshot.ongoing}</b><span>进行中</span></div>
+        <div class="cr-stat"><b>{snapshot.cityCount}</b><span>个城市</span></div>
+        <div class="cr-stat"><b>{snapshot.withCity}</b><span>条有城市</span></div>
+      </div>
+      <p class="cr-snapshot">
+        {stamp ? <>数据快照 {stamp.cst}<br />{stamp.utc}</> : '数据中未提供抓取时间'}
+      </p>
+    </div>
+  </header>
 
-    <section class="cr-section cr-provenance" aria-labelledby="source-title">
-      <header class="cr-section-head">
-        <div>
-          <p class="d-kicker">INDEX 03 / PROVENANCE</p>
-          <h2 id="source-title" class="d-h2">来源与可信度</h2>
+  {feature && featureTitle && featureParts && (
+    <section class="cr-feature" aria-labelledby="feature-title">
+      <div class="cr-feature__grid">
+        <div class="cr-feature__main">
+          <p class="cr-feature__kicker">
+            NEXT RECORD / {featurePhase === 'ongoing' ? '正在进行' : phaseNote(feature)}
+          </p>
+          <div class="cr-feature__date">
+            <b>{featureParts.d}</b>
+            <span>{featureParts.m} 月<br />{featureParts.weekday}</span>
+          </div>
+          <h2 id="feature-title" class="cr-feature__title">{featureTitle.headline}</h2>
+          {featureTitle.excerpt && <p class="cr-feature__excerpt">{featureTitle.excerpt}</p>}
+          <p class="cr-feature__meta">
+            <span>{feature.category}</span>
+            <span>{feature.city || '城市待确认'}</span>
+            {featureVenue && <span>{featureVenue}</span>}
+            <span>{featureSource} · {featureReliability?.short}</span>
+          </p>
+          <div class="cr-feature__actions">
+            <a class="d3-btn d3-btn--primary" href={featureHref}>打开活动记录 →</a>
+            {feature.ticketUrl && (
+              <a class="d3-btn d3-btn--outline" href={feature.ticketUrl} target="_blank" rel="noopener noreferrer">票务平台 ↗</a>
+            )}
+          </div>
         </div>
-        <a class="d-btn ghost" href="/data/">数据说明 →</a>
-      </header>
-      <div class="cr-prov-grid">
-        {sources.map((s) => (
-          <article class="cr-prov">
-            <span class="cr-prov-code">{s.sourceType === 'ticketing' ? 'VERIFIED' : 'UNVERIFIED'}</span>
-            <h3>{s.label}</h3>
-            <p class="cr-prov-count">{s.count} 条记录</p>
-            <p>{s.note}</p>
-          </article>
-        ))}
-        <article class="cr-prov">
-          <span class="cr-prov-code">DEDUPE</span>
-          <h3>合并与去重</h3>
-          <p class="cr-prov-count">{snapshot.duplicateRecords} 条当前重复</p>
-          <p>
-            管线按日期、城市与标题指纹合并；不同票务商品（如 DAY1 / DAY2）即使标题相近也保留为两场。
-            列表仍按来源、日期、分类与标题折叠展示，若未来再现同源重复会明确标出 ×N。
-          </p>
-        </article>
-        <article class="cr-prov">
-          <span class="cr-prov-code">LIMITS</span>
-          <h3>这份数据不做什么</h3>
-          <p class="cr-prov-count">静态快照 · 无地图</p>
-          <p>
-            页面不发起实时请求，不补造缺失的场地或票价，不把社交平台的自动识别结果当成已核验事实。
-            需要地图时请回到票务平台或主办方页面核对。
-          </p>
-        </article>
+
+        <aside class="cr-feature__side" aria-labelledby="load-title">
+          <div>
+            <p class="d3-kicker" id="load-title">30 日负荷 / LOAD</p>
+            <p class="cr-load__note">每一格是一天；数字是当天在展/在演的记录数，空格不是缺失，是当天为 0。</p>
+          </div>
+          <ol class="cr-beat" aria-label="未来 30 天每日活动数">
+            {days.map((d) => (
+              <li
+                class:list={['cr-beat__cell', { 'is-empty': d.count === 0 }]}
+                style={`--cr-load: ${Math.min(1, d.count / maxLoad)}`}
+                aria-label={`${d.month} 月 ${d.day} 日，${d.count} 场`}
+              >
+                <span class="cr-beat__day">{d.day}</span>
+                <span class="cr-beat__n">{d.count || '·'}</span>
+                <i aria-hidden="true"></i>
+              </li>
+            ))}
+          </ol>
+          <div class="cr-load__foot">
+            <span>峰值 {maxLoad} 场/日</span>
+            <span>数据源 {sources.length}</span>
+          </div>
+        </aside>
       </div>
     </section>
-  </div>
+  )}
+
+  <section class="cr-band" aria-label="记录阶段统计">
+    <a class="cr-band__item" href="/events/#ongoing">
+      <span class="cr-band__num">{snapshot.ongoing}</span>
+      <span class="cr-band__copy"><b>进行中</b><small>今天仍在展期或演出周期内</small></span>
+      <span class="cr-band__arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="cr-band__item" href="/events/#upcoming">
+      <span class="cr-band__num">{snapshot.upcoming}</span>
+      <span class="cr-band__copy"><b>即将开始</b><small>开始日期在今天之后</small></span>
+      <span class="cr-band__arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="cr-band__item" href="/events/#past">
+      <span class="cr-band__num">{snapshot.past}</span>
+      <span class="cr-band__copy"><b>已结束</b><small>只归档，不混进当前列表</small></span>
+      <span class="cr-band__arrow" aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <section class="cr-section" aria-labelledby="cat-title">
+    <header class="cr-section__head">
+      <div>
+        <p class="d3-kicker">INDEX 01 / TYPE</p>
+        <h2 id="cat-title" class="cr-section__title">按类型进入</h2>
+      </div>
+      <a class="d3-btn d3-btn--ghost d3-btn--sm" href="/events/">全部 {snapshot.total} 条 →</a>
+    </header>
+    <div class="cr-cats">
+      {categories.map((c) => (
+        <a class="cr-cat" href={`/category/${c.slug}/`} data-category={c.name}>
+          <span class="cr-cat__en">{c.en}</span>
+          <span class="cr-cat__row">
+            <span class="cr-cat__name">{c.name}</span>
+            <span class="cr-cat__count">{c.count}</span>
+          </span>
+          <span class="cr-cat__bar" aria-hidden="true" style={`--cr-w: ${(c.count / maxCategory) * 100}%`}><i></i></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="cr-section" aria-labelledby="city-title">
+    <header class="cr-section__head">
+      <div>
+        <p class="d3-kicker">INDEX 02 / CITY</p>
+        <h2 id="city-title" class="cr-section__title">城市索引</h2>
+      </div>
+      <a class="d3-btn d3-btn--ghost d3-btn--sm" href="/cities/">全部城市 →</a>
+    </header>
+    <div class="cr-cities">
+      {cities.slice(0, 8).map((c) => {
+        const next = nextInCity(c.groups);
+        return (
+          <a class="cr-city" href={`/city/${c.slug}/`}>
+            <span class="cr-city__name">{c.name}</span>
+            <span class="cr-city__count">{c.count} 条</span>
+            <span class="cr-city__next">{next ? `下一场 ${shortDate(next.startDate)}` : '暂未排期'}</span>
+          </a>
+        );
+      })}
+    </div>
+    <p class="cr-note">
+      {unparsedCity} 条记录尚未解析出城市，不会硬塞进城市索引；它们仍完整保留在
+      <a href="/events/">活动台账</a>。
+    </p>
+  </section>
+
+  <section class="cr-section" aria-labelledby="source-title">
+    <header class="cr-section__head">
+      <div>
+        <p class="d3-kicker">INDEX 03 / PROVENANCE</p>
+        <h2 id="source-title" class="cr-section__title">来源与可信度</h2>
+      </div>
+      <a class="d3-btn d3-btn--ghost d3-btn--sm" href="/data/">数据说明 →</a>
+    </header>
+    <div class="cr-provs">
+      {sources.map((s) => (
+        <article class="cr-prov">
+          <span class="cr-prov__code">{s.sourceType === 'ticketing' ? 'VERIFIED' : 'UNVERIFIED'}</span>
+          <h3>{s.label}</h3>
+          <p class="cr-prov__count">{s.count} 条记录</p>
+          <p>{s.note}</p>
+        </article>
+      ))}
+      <article class="cr-prov">
+        <span class="cr-prov__code">DEDUPE</span>
+        <h3>合并与去重</h3>
+        <p class="cr-prov__count">{snapshot.duplicateRecords} 条当前重复</p>
+        <p>
+          管线按日期、城市与标题指纹合并；不同票务商品（如 DAY1 / DAY2）即使标题相近也保留为两场。
+          列表仍按来源、日期、分类与标题折叠展示，若未来再现同源重复会明确标出 ×N。
+        </p>
+      </article>
+      <article class="cr-prov">
+        <span class="cr-prov__code">LIMITS</span>
+        <h3>这份数据不做什么</h3>
+        <p class="cr-prov__count">静态快照 · 无地图</p>
+        <p>
+          页面不发起实时请求，不补造缺失的场地或票价，不把社交平台的自动识别结果当成已核验事实。
+          需要地图时请回到票务平台或主办方页面核对。
+        </p>
+      </article>
+    </div>
+  </section>
 </BaseLayout>

@@ -43,151 +43,149 @@ const fields = [
 ---
 
 <BaseLayout title="数据说明 — ComiRadar" active="data" crumb="数据说明">
-  <div class="d-page cr-data-page">
-    <header class="cr-page-head">
-      <div>
-        <p class="d-kicker">DATA / PROVENANCE</p>
-        <h1 class="d-title">数据说明</h1>
-        <p class="d-note">
-          这里解释 ComiRadar 的活动记录从哪里来、哪些字段有值、哪些必须留空。
-          页面只消费构建时的静态快照，不请求实时接口。
-        </p>
-      </div>
-      <div class="cr-page-stats">
-        <div><b>{records.length}</b><span>记录</span></div>
-        <div><b>{sources.length}</b><span>来源平台</span></div>
-        <div><b>{cityCount}</b><span>可识别城市</span></div>
-        <div><b>{snapshot.duplicateRecords}</b><span>重复记录</span></div>
-      </div>
-    </header>
-
-    <div class="cr-data-layout">
-      <article class="cr-data-main">
-        <section class="cr-data-section" aria-labelledby="basis-title">
-          <h2 id="basis-title">这份数据是什么</h2>
-          <p>
-            每一条记录来自一个公开活动页或公开社交动态的抓取结果，经过字段归一、指纹去重后写入 SQLite，
-            再由导出步骤生成 <code>web/src/data/events.json</code>。站点在构建时读取这份 JSON，
-            所以页面上的数字是构建快照，不是服务器实时统计。
-          </p>
-          <p>
-            当前快照共 {records.length} 条：进行中 {snapshot.ongoing} 条、即将开始 {snapshot.upcoming} 条、
-            已结束 {snapshot.past} 条。30 天内开始 {snapshot.next30} 条，仍在售票 {snapshot.onSale} 条，
-            来源标注为“预告”的 {snapshot.forecast} 条。
-          </p>
-          {stamp && (
-            <p class="cr-data-stamp">
-              最近抓取：{stamp.cst}（北京时间） · <span class="cr-mono">{stamp.utc}</span>
-            </p>
-          )}
-        </section>
-
-        <section class="cr-data-section" aria-labelledby="fields-title">
-          <h2 id="fields-title">字段字典</h2>
-          <p class="cr-data-prose">“有值”只表示该字段非空，不表示已经核实。空值保留为空，不用猜测补齐。</p>
-          <div class="cr-table-scroll">
-            <table class="cr-table">
-              <caption class="cr-table-caption">公开 JSON 字段、覆盖量与含义；总数 {records.length} 条</caption>
-              <thead>
-                <tr><th scope="col">字段</th><th scope="col">有值 / 总数</th><th scope="col">说明</th></tr>
-              </thead>
-              <tbody>
-                {fields.map((field) => (
-                  <tr>
-                    <th scope="row"><code>{field.name}</code></th>
-                    <td>{field.present} / {records.length}</td>
-                    <td>{field.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="cr-data-section" aria-labelledby="flow-title">
-          <h2 id="flow-title">从抓取到页面</h2>
-          <ol class="cr-flow">
-            <li>
-              <b>抓取</b>
-              <span>按来源读取公开页面或公开动态；不登录付费平台、不绕过访问限制。</span>
-            </li>
-            <li>
-              <b>归一与去重</b>
-              <span>标题折叠、城市与日期提取、指纹合并；合并后的重复行会从数据库删除，而不是只隐藏。</span>
-            </li>
-            <li>
-              <b>导出校验</b>
-              <span>检查必填字段、真实日期、结束日期顺序、场地与城市一致性、票务链接 host；任一记录失败则导出退出 1，不写坏文件。</span>
-            </li>
-            <li>
-              <b>静态构建</b>
-              <span>Astro 读取 JSON，生成活动台账、城市与类型页，以及每条记录独立页面。</span>
-            </li>
-          </ol>
-        </section>
-
-        <section class="cr-data-section" aria-labelledby="sources-title">
-          <h2 id="sources-title">当前快照里的来源</h2>
-          <div class="cr-table-scroll">
-            <table class="cr-table">
-              <caption class="cr-table-caption">按平台统计；管线支持的其他平台在本次快照中没有产出记录</caption>
-              <thead>
-                <tr><th scope="col">平台</th><th scope="col">类型</th><th scope="col">记录数</th><th scope="col">说明</th></tr>
-              </thead>
-              <tbody>
-                {sources.map((source) => (
-                  <tr>
-                    <th scope="row">{source.label}</th>
-                    <td>{source.sourceType === 'ticketing' ? '票务' : '社交'}</td>
-                    <td>{source.count}</td>
-                    <td>{source.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p class="cr-record-small">
-            管线代码还包含 Damai、Showstart、Maoyan、Piaoxingqiu、Yongle、ChinaJoy、CIEFC、Nyato 等抓取器，
-            但它们在当前公开快照中没有记录；页面不展示不存在的来源，也不为它们补样例。
-          </p>
-        </section>
-
-        <section class="cr-data-section" aria-labelledby="limits-title">
-          <h2 id="limits-title">边界与已知缺口</h2>
-          <ul class="cr-limits">
-            <li><b>城市未解析：</b>有 {records.length - withCity} 条记录没有城市；列表会保留它们，详情页标为“城市待确认”。</li>
-            <li><b>场地与图片：</b>只有 {withVenue} 条有场地、{withImage} 条有图片地址；社交动态里的“地点：”碎片不作为场地。</li>
-            <li><b>规范化 ID：</b>当前 {withCanonical} 条有 canonicalId；跨来源合并仍是缺口。</li>
-            <li><b>实时性：</b>不展示实时余票、实时票价或“售罄”状态；票务信息以平台页面为准。</li>
-            <li><b>地图：</b>没有可靠经纬度，所以不画地图；城市页只按城市聚合。</li>
-            <li><b>上游变动：</b>社交动态可能被删除或修改，页面保留的是抓取时的静态快照。</li>
-          </ul>
-        </section>
-      </article>
-
-      <aside class="cr-data-side">
-        <div class="d-panel">
-          <p class="d-kicker">SNAPSHOT</p>
-          <dl class="cr-side-facts">
-            <div><dt>构建数据</dt><dd>web/src/data/events.json</dd></div>
-            <div><dt>记录总数</dt><dd>{records.length}</dd></div>
-            <div><dt>去重后重复</dt><dd>{snapshot.duplicateRecords}</dd></div>
-            <div><dt>城市待确认</dt><dd>{records.length - withCity}</dd></div>
-            <div><dt>最近抓取</dt><dd>{stamp ? stamp.cst : '未提供'}</dd></div>
-          </dl>
-        </div>
-        <div class="d-panel">
-          <p class="d-kicker">SOURCE CODE</p>
-          <p class="cr-data-prose">
-            抓取、去重与导出代码在 GitHub。数据说明页本身不执行抓取。
-          </p>
-          <a class="d-btn soft" href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">查看仓库 ↗</a>
-        </div>
-        <div class="d-panel cr-data-side-note">
-          <p class="d-kicker">NOTE</p>
-          <p>数据有缺口时，页面选择明示而不是补造。遇到与主办方页面冲突，以主办方页面为准。</p>
-        </div>
-      </aside>
+  <header class="cr-page-head">
+    <div>
+      <p class="d3-kicker">DATA / PROVENANCE</p>
+      <h1 class="cr-page-head__title">数据说明</h1>
+      <p class="cr-page-head__lead">
+        这里解释 ComiRadar 的活动记录从哪里来、哪些字段有值、哪些必须留空。
+        页面只消费构建时的静态快照，不请求实时接口。
+      </p>
     </div>
+    <div class="cr-page-head__side">
+      <div class="cr-metrics">
+        <div class="cr-metric"><b>{records.length}</b><span>记录</span></div>
+        <div class="cr-metric"><b>{sources.length}</b><span>来源平台</span></div>
+        <div class="cr-metric"><b>{cityCount}</b><span>可识别城市</span></div>
+        <div class="cr-metric"><b>{snapshot.duplicateRecords}</b><span>重复记录</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="cr-data">
+    <article class="cr-data__card cr-data__wide" aria-labelledby="basis-title">
+      <p class="d3-kicker">BASIS / 01</p>
+      <h2 id="basis-title">这份数据是什么</h2>
+      <p>
+        每一条记录来自一个公开活动页或公开社交动态的抓取结果，经过字段归一、指纹去重后写入 SQLite，
+        再由导出步骤生成 <code class="cr-code">web/src/data/events.json</code>。站点在构建时读取这份 JSON，
+        所以页面上的数字是构建快照，不是服务器实时统计。
+      </p>
+      <p>
+        当前快照共 {records.length} 条：进行中 {snapshot.ongoing} 条、即将开始 {snapshot.upcoming} 条、
+        已结束 {snapshot.past} 条。30 天内开始 {snapshot.next30} 条，仍在售票 {snapshot.onSale} 条，
+        来源标注为“预告”的 {snapshot.forecast} 条。
+      </p>
+      {stamp && (
+        <p class="cr-data-stamp">
+          最近抓取：{stamp.cst}（北京时间） · <code class="cr-code">{stamp.utc}</code>
+        </p>
+      )}
+    </article>
+
+    <section class="cr-data__card cr-data__wide" aria-labelledby="fields-title">
+      <p class="d3-kicker">FIELDS / 02</p>
+      <h2 id="fields-title">字段字典</h2>
+      <p>“有值”只表示该字段非空，不表示已经核实。空值保留为空，不用猜测补齐。</p>
+      <div class="cr-table-scroll">
+        <table class="d3-table d3-table--compact">
+          <caption class="cr-table-caption">公开 JSON 字段、覆盖量与含义；总数 {records.length} 条</caption>
+          <thead>
+            <tr><th scope="col">字段</th><th scope="col">有值 / 总数</th><th scope="col">说明</th></tr>
+          </thead>
+          <tbody>
+            {fields.map((field) => (
+              <tr>
+                <th scope="row"><code>{field.name}</code></th>
+                <td class="d3-td-num">{field.present} / {records.length}</td>
+                <td>{field.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cr-data__card cr-data__wide" aria-labelledby="flow-title">
+      <p class="d3-kicker">PIPELINE / 03</p>
+      <h2 id="flow-title">从抓取到页面</h2>
+      <ol class="cr-steps">
+        <li>
+          <h3>抓取</h3>
+          <p>按来源读取公开页面或公开动态；不登录付费平台、不绕过访问限制。</p>
+        </li>
+        <li>
+          <h3>归一与去重</h3>
+          <p>标题折叠、城市与日期提取、指纹合并；合并后的重复行会从数据库删除，而不是只隐藏。</p>
+        </li>
+        <li>
+          <h3>导出校验</h3>
+          <p>检查必填字段、真实日期、结束日期顺序、场地与城市一致性、票务链接 host；任一记录失败则导出退出 1，不写坏文件。</p>
+        </li>
+        <li>
+          <h3>静态构建</h3>
+          <p>Astro 读取 JSON，生成活动台账、城市与类型页，以及每条记录独立页面。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="cr-data__card" aria-labelledby="sources-title">
+      <p class="d3-kicker">SOURCES / 04</p>
+      <h2 id="sources-title">当前快照里的来源</h2>
+      <div class="cr-table-scroll">
+        <table class="d3-table d3-table--compact">
+          <caption class="cr-table-caption">按平台统计；管线支持的其他平台在本次快照中没有产出记录</caption>
+          <thead>
+            <tr><th scope="col">平台</th><th scope="col">类型</th><th scope="col">记录数</th><th scope="col">说明</th></tr>
+          </thead>
+          <tbody>
+            {sources.map((source) => (
+              <tr>
+                <th scope="row">{source.label}</th>
+                <td>{source.sourceType === 'ticketing' ? '票务' : '社交'}</td>
+                <td class="d3-td-num">{source.count}</td>
+                <td>{source.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="cr-note">
+        管线代码还包含 Damai、Showstart、Maoyan、Piaoxingqiu、Yongle、ChinaJoy、CIEFC、Nyato 等抓取器，
+        但它们在当前公开快照中没有记录；页面不展示不存在的来源，也不为它们补样例。
+      </p>
+    </section>
+
+    <aside class="cr-data__card">
+      <p class="d3-kicker">SNAPSHOT / 05</p>
+      <h2>快照与仓库</h2>
+      <dl class="cr-detail__facts">
+        <div><dt>构建数据</dt><dd>web/src/data/events.json</dd></div>
+        <div><dt>记录总数</dt><dd>{records.length}</dd></div>
+        <div><dt>去重后重复</dt><dd>{snapshot.duplicateRecords}</dd></div>
+        <div><dt>城市待确认</dt><dd>{records.length - withCity}</dd></div>
+        <div><dt>最近抓取</dt><dd>{stamp ? stamp.cst : '未提供'}</dd></div>
+      </dl>
+      <p class="cr-note">
+        抓取、去重与导出代码在 GitHub。数据说明页本身不执行抓取。
+      </p>
+      <p class="cr-event__actions">
+        <a class="d3-btn d3-btn--outline d3-btn--sm" href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">查看仓库 ↗</a>
+        <a class="d3-btn d3-btn--ghost d3-btn--sm" href="/events/">活动台账 →</a>
+      </p>
+    </aside>
+
+    <section class="cr-data__card cr-data__wide" aria-labelledby="limits-title">
+      <p class="d3-kicker">LIMITS / 06</p>
+      <h2 id="limits-title">边界与已知缺口</h2>
+      <ul class="cr-limits">
+        <li><b>城市未解析：</b>有 {records.length - withCity} 条记录没有城市；列表会保留它们，详情页标为“城市待确认”。</li>
+        <li><b>场地与图片：</b>只有 {withVenue} 条有场地、{withImage} 条有图片地址；社交动态里的“地点：”碎片不作为场地。</li>
+        <li><b>规范化 ID：</b>当前 {withCanonical} 条有 canonicalId；跨来源合并仍是缺口。</li>
+        <li><b>实时性：</b>不展示实时余票、实时票价或“售罄”状态；票务信息以平台页面为准。</li>
+        <li><b>地图：</b>没有可靠经纬度，所以不画地图；城市页只按城市聚合。</li>
+        <li><b>上游变动：</b>社交动态可能被删除或修改，页面保留的是抓取时的静态快照。</li>
+      </ul>
+    </section>
   </div>
 </BaseLayout>

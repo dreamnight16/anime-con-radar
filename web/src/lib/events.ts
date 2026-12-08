@@ -233,15 +233,15 @@ interface CategoryMeta {
 }
 
 const CATEGORY_META: Record<string, CategoryMeta> = {
-  漫展: { slug: 'manzhan', color: 'var(--sys-content-1)', en: 'COMIC CON' },
-  同人展: { slug: 'doujin', color: 'var(--sys-content-2)', en: 'DOUJIN FAIR' },
-  演唱会: { slug: 'concert', color: 'var(--sys-content-3)', en: 'CONCERT' },
-  音乐会: { slug: 'music', color: 'var(--sys-content-4)', en: 'ORCHESTRA' },
-  展览: { slug: 'exhibition', color: 'var(--sys-content-5)', en: 'EXHIBITION' },
-  其他: { slug: 'other', color: 'var(--sys-content-muted)', en: 'OTHER' },
+  漫展: { slug: 'manzhan', color: 'var(--d3-accent-1)', en: 'COMIC CON' },
+  同人展: { slug: 'doujin', color: 'var(--d3-accent-2)', en: 'DOUJIN FAIR' },
+  演唱会: { slug: 'concert', color: 'var(--d3-accent-3)', en: 'CONCERT' },
+  音乐会: { slug: 'music', color: 'var(--d3-accent-4)', en: 'ORCHESTRA' },
+  展览: { slug: 'exhibition', color: 'var(--d3-accent-5)', en: 'EXHIBITION' },
+  其他: { slug: 'other', color: 'var(--d3-ink-3)', en: 'OTHER' },
 };
 
-export const categoryColor = (c: string) => CATEGORY_META[c]?.color ?? 'var(--sys-content-muted)';
+export const categoryColor = (c: string) => CATEGORY_META[c]?.color ?? 'var(--d3-ink-3)';
 export const categoryEn = (c: string) => CATEGORY_META[c]?.en ?? 'OTHER';
 export const categorySlug = (c: string) => CATEGORY_META[c]?.slug ?? encodeURIComponent(c);
 

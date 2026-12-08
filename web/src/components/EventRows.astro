@@ -1,7 +1,6 @@
 ---
 import {
   type EventGroup,
-  categoryColor,
   categoryEn,
   cityLabel,
   dateParts,
@@ -30,7 +29,7 @@ const phaseName: Record<string, string> = {
 };
 ---
 
-<ul class="cr-ev-list">
+<ul class="cr-events">
   {groups.map((group) => {
     const e = group.rep;
     const phase = phaseOf(e);
@@ -45,8 +44,7 @@ const phaseName: Record<string, string> = {
       .join(' ');
     return (
       <li
-        class="cr-ev"
-        style={`--cr-tone: ${categoryColor(e.category)}`}
+        class="cr-event"
         data-category={e.category}
         data-city={e.city}
         data-source={e.sourceName}
@@ -54,36 +52,36 @@ const phaseName: Record<string, string> = {
         data-phase={phase}
         data-search={search}
       >
-        <details class="cr-expand" data-expand>
-          <summary class="cr-ev-sum">
-            <span class="cr-ev-date">
-              <span class="cr-ev-day">{parts.d}</span>
-              <span class="cr-ev-mon">{parts.m} 月</span>
-              <span class="cr-ev-dow">{parts.weekday}</span>
+        <details data-expand>
+          <summary class="cr-event__sum">
+            <span class="cr-event__date">
+              <span class="cr-event__day">{parts.d}</span>
+              <span class="cr-event__mon">{parts.m} 月</span>
+              <span class="cr-event__dow">{parts.weekday}</span>
             </span>
-            <span class="cr-ev-main">
-              <span class="cr-ev-kicker">
-                <span class="cr-ev-tone" aria-hidden="true"></span>
+            <span class="cr-event__body">
+              <span class="cr-event__kicker">
+                <span class="cr-event__tone" aria-hidden="true"></span>
                 {categoryEn(e.category)} / {phaseName[phase]}
               </span>
-              <span class="cr-ev-title">{headline}</span>
-              {excerpt && <span class="cr-ev-excerpt">{excerpt}</span>}
-              <span class="cr-ev-meta">
+              <span class="cr-event__title">{headline}</span>
+              {excerpt && <span class="cr-event__excerpt">{excerpt}</span>}
+              <span class="cr-event__meta">
                 <span>{rangeLabel(e)}</span>
                 <span>{cityLabel(e)}</span>
                 {venue && <span>{venue}</span>}
                 <span>{sourceLabel(e.sourceName)} · {reliability.short}</span>
-                {group.copies > 1 && <span class="cr-tag cr-tag-dup">同源重复 ×{group.copies}</span>}
+                {group.copies > 1 && <span class="cr-event__dup">同源重复 ×{group.copies}</span>}
               </span>
             </span>
-            <span class="cr-ev-action" aria-hidden="true">
-              <span class="cr-when-closed">展开</span>
-              <span class="cr-when-open">收起</span>
-              <span class="cr-ev-plus">+</span>
+            <span class="cr-event__action" aria-hidden="true">
+              <span class="when-closed">展开</span>
+              <span class="when-open">收起</span>
+              <span class="cr-event__plus">+</span>
             </span>
           </summary>
 
-          <div class="cr-ev-panel">
+          <div class="cr-event__panel">
             <dl class="cr-facts">
               <div><dt>日期</dt><dd>{rangeLabel(e)}</dd></div>
               <div><dt>阶段</dt><dd>{phaseNote(e)}</dd></div>
@@ -93,28 +91,28 @@ const phaseName: Record<string, string> = {
               <div><dt>来源</dt><dd>{sourceLabel(e.sourceName)} · {reliability.label}</dd></div>
               <div><dt>置信度</dt><dd>{Math.round(e.confidence * 100)}% · {e.status}</dd></div>
               <div><dt>入库时间</dt><dd>{stamp?.cst ?? '未提供'}</dd></div>
-              <div class="cr-fact-wide"><dt>记录 ID</dt><dd><code>{e.id}</code></dd></div>
+              <div class="cr-fact--wide"><dt>记录 ID</dt><dd><code>{e.id}</code></dd></div>
             </dl>
 
-            <p class="cr-source-note">{reliability.note}</p>
+            <p class="cr-event__source">{reliability.note}</p>
 
             {excerpt && (
-              <blockquote class="cr-original">
-                <p class="cr-original-label">原始标题 / 正文</p>
+              <blockquote class="cr-event__original">
+                <p class="cr-event__original-label">原始标题 / 正文</p>
                 <p>{full}</p>
               </blockquote>
             )}
 
             {group.copies > 1 && (
-              <p class="cr-dup-note">同一来源、日期、分类与标题下有 {group.copies} 条记录；列表合并展示，不隐藏原始数量。</p>
+              <p class="cr-dup">同一来源、日期、分类与标题下有 {group.copies} 条记录；列表合并展示，不隐藏原始数量。</p>
             )}
 
-            <div class="cr-ev-actions">
-              <a class="d-btn soft" href={eventPath(e.id)}>独立记录页 →</a>
+            <div class="cr-event__actions">
+              <a class="d3-btn d3-btn--outline d3-btn--sm" href={eventPath(e.id)}>独立记录页 →</a>
               {e.ticketUrl ? (
-                <a class="d-btn" href={e.ticketUrl} target="_blank" rel="noopener noreferrer">前往票务平台 ↗</a>
+                <a class="d3-btn d3-btn--primary d3-btn--sm" href={e.ticketUrl} target="_blank" rel="noopener noreferrer">前往票务平台 ↗</a>
               ) : (
-                <p class="cr-ev-social">该记录来自社交平台公开动态，暂无可靠购票链接；请以主办方公布信息为准。</p>
+                <p class="cr-event__social">该记录来自社交平台公开动态，暂无可靠购票链接；请以主办方公布信息为准。</p>
               )}
             </div>
           </div>

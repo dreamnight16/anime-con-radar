@@ -68,6 +68,10 @@ npm run dev     # ローカルプレビュー
 
 定期ワークフローはエクスポート結果を `web/src/data/events.json` へコピーしてコミットします。ビルドはそのスナップショットから実行してください。ローカル実行時は先に手動でコピーしてください。
 
+### デザイン
+
+フロントエンドは DNDL 3.0（Precision Paper）に従います。`web/public/vendor/dndl3/` に dreamnight-design からそのまま複製した固定層 `tokens.css`、`dndl.css`、`js/dndl.js`、`assets/fonts` を置いています。ページスタイルは `web/src/styles/site.css` にあり、`var(--d3-*)` のみを消費し、製品固有のクラスは `cr-` 接頭辞です。角は直角、フォントは 4 役割、コントロール高は 28/32/40/48、モーションは状態のみを説明します。逸脱事項は [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md) に記録しています。
+
 ## Docker
 
 ```bash
