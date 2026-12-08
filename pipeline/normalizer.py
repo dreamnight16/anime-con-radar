@@ -223,8 +223,11 @@ def _parse_tlabel(tlabel: str) -> tuple[str, str | None]:
     tlabel = tlabel.replace(".", "-").strip()
     if " - " in tlabel:
         start, end = tlabel.split(" - ", 1)
+        end = end.strip()
         if len(end) < 8:
-            end = start[:5] + "-" + end
+            # start[:5] already ends with "-" ("2026-"); adding another would
+            # produce "2026--05-05" and break downstream date validation.
+            end = start[:5] + end
         return start.strip(), end.strip()
     return tlabel, None
 

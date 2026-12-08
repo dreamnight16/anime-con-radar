@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from chinese_scraper_utils import guess_category as _guess_category
 from chinese_scraper_utils import normalize_city as _normalize_city
@@ -71,8 +73,24 @@ def test_parse_tlabel_single():
 def test_parse_tlabel_range():
     start, end = _parse_tlabel("2026.05.03 - 05.05")
     assert start == "2026-05-03"
-    assert end is not None
-    assert "05-05" in end
+    assert end == "2026-05-05"
+
+
+def test_parse_tlabel_short_range_rolls_year():
+    start, end = _parse_tlabel("2027.01.01 - 01.02")
+    assert (start, end) == ("2027-01-01", "2027-01-02")
+
+
+@pytest.mark.parametrize("label", [
+    "2026.05.04",
+    "2026.05.03 - 05.05",
+    "2026.07.18 - 2026.07.19",
+])
+def test_parse_tlabel_dates_are_complete(label):
+    start, end = _parse_tlabel(label)
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", start)
+    if end is not None:
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", end)
 
 
 def test_parse_tlabel_empty():
