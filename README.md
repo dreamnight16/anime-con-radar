@@ -7,61 +7,90 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Status](https://img.shields.io/badge/status-beta-orange)](https://github.com/dreamnight16/anime-con-radar)
 
-**Automatically discovers anime cons, doujin fairs, and ACG concerts across China for the next 90 days.**
+ComiRadar collects anime conventions, doujin fairs and related ACG events in China from ticketing pages and Weibo search results, normalizes them into one schema, removes duplicates, and exports a static JSON dataset for an Astro site.
 
-Scrapes Bilibili (会员购), Damai, Showstart, Maoyan, Piaoxingqiu, Yongle, ChinaJoy, CIEFC and Nyato ticketing sources, plus Weibo posts. Each platform has its own parser, unified into a normalized event schema. The public dataset only contains sources that actually returned events in the latest run.
+Public site: <https://comi.dreamnight.net.cn> (HTTP 200 on 2026-12-20).
 
-Screens below are the current Astro build at 1440×900 (mobile at 390×844), rendered from the committed snapshot.
+<img src="./docs/screenshots/dndl4/home-1440.png" alt="ComiRadar home page at 1440 by 900 pixels: top bar, statistics, upcoming events and a 30-day load grid" width="880">
 
-<img src="./docs/screenshots/dndl4/home-1440.png" alt="ComiRadar home page with ink top bar, dark command header, statistic strip, featured event and 30-day load grid" width="880">
+*Home page at 1440×900, rendered from the committed snapshot (DNDL 4.0 build).*
 
-*Home: command header, next event and 30-day load grid on the paper surface.*
+## Current data snapshot
 
-<img src="./docs/screenshots/dndl4/events-1440.png" alt="ComiRadar event ledger with category, source, phase and city filters above dated record rows" width="880">
+The committed `web/src/data/events.json` was produced by the scrape on 2026-12-19 (07:23–07:26 UTC):
 
-*Ledger: filter state stays in the URL; each record expands in place and links to a stable detail page.*
+- 85 records: 35 from Bilibili and 50 from Weibo.
+- 50 records have status 预告 with confidence 0.3 (all Weibo); 35 have a ticket URL (all Bilibili). 25 records have no city (all Weibo).
+- Snapshots are point-in-time output. Counts below describe that run, not guaranteed coverage.
 
-<img src="./docs/screenshots/dndl4/event-1440.png" alt="ComiRadar event detail page with record facts, original excerpt and confidence" width="880">
+## Data sources
 
-*Detail: record facts, original excerpt and source confidence for one record.*
+Ten adapters are registered: nine ticketing sources and Weibo.
 
-<img src="./docs/screenshots/dndl4/data-1440.png" alt="ComiRadar data page with field dictionary, pipeline steps, source table and sticky table of contents" width="880">
+| Source | Adapter | Collection | Credentials | Records in snapshot |
+| --- | --- | --- | --- | --- |
+| Bilibili 会员购 | `scrapers/ticketing/bilibili.py` → `_bilibili_worker.py` | HTTP JSON API (project types 1–4, up to 10 pages each; first 10 detail records enriched) | Cookies optional (`BILI_BUVID3`, `BILI_SESSDATA`, `BILI_BILI_JCT`) | 35 |
+| Weibo | `scrapers/social/weibo.py` → `_playwright_worker.py weibo` | Playwright mobile search over 8 keywords; optional DeepSeek extraction, deterministic rules otherwise | None; `DEEPSEEK_API_KEY` and `openai` optional | 50 |
+| Damai 大麦 | `scrapers/ticketing/damai.py` | Signed mtop API, 5 keywords × up to 5 pages | `DAMAI_APP_KEY`, `DAMAI_COOKIE2`, `DAMAI_M_H5_TK` required | 0 |
+| Showstart 秀动 | `scrapers/ticketing/showstart.py` | HTTP search API, keyword 漫展, up to 9 pages | None | 0 |
+| Maoyan 猫眼 | `scrapers/ticketing/maoyan.py` | HTTP listing endpoint, up to 5 pages | None | 0 |
+| Piaoxingqiu 票星球 | `scrapers/ticketing/piaoxingqiu.py` | Search HTML, 3 keywords | None | 0 |
+| Yongle 永乐 | `scrapers/ticketing/yongle.py` | Search HTML, keyword 漫展, up to 5 pages | None | 0 |
+| ChinaJoy | `scrapers/chinajoy.py` → `_playwright_worker.py chinajoy` | Playwright text extraction from chinajoy.net | None | 0 |
+| CIEFC | `scrapers/ciefc.py` → `_ciefc_worker.py` | Playwright text extraction from ciefc.com | None | 0 |
+| Nyato | `scrapers/nyato.py` → `_playwright_worker.py nyato` | Playwright card parsing on nyato.com | None | 0 |
 
-*Data: field dictionary, pipeline and known gaps with a sticky table of contents.*
+All adapters run by default unless disabled by the 24-hour failure cooldown. Except for Bilibili and Weibo, no adapter returned records in the latest snapshot; upstream availability and selector validity for the other sources are not verified by the repository. Known adapter defects (for example, Maoyan field mapping and missing dates for Piaoxingqiu/Yongle) are listed in [docs/architecture.md](docs/architecture.md#6-known-limitations).
 
-<img src="./docs/screenshots/dndl4/home-390.png" alt="ComiRadar home page at 390 pixels wide: command header, statistics and featured event" width="330">
+## Data pipeline and deduplication
 
-*390 px: home page with navigation collapsed into the top bar menu.*
+The pipeline is: collect → normalize/extract → SQLite upsert → deduplicate and compact → validate export → Astro frontend. [docs/architecture.md](docs/architecture.md) documents modules, functions, schedules, validation rules and limitations.
 
-<img src="./docs/screenshots/dndl4/events-390.png" alt="ComiRadar event ledger at 390 pixels wide with the filter panel collapsed" width="330">
+Deduplication has two passes in `pipeline/dedup.py`:
 
-*390 px: the filter panel is collapsed so records come first.*
+1. SHA-256 fingerprint (first 16 hex characters) of normalized title | city | start date; normalized titles lowercase, strip punctuation and expand aliases such as `cp` → `comicup`.
+2. Fuzzy merge when city is equal and non-empty, titles are equal or similar (same normalized form, shared first 4 characters, or containment), dates differ by at most 3 days, and the records do not both have non-empty different ticket URLs.
 
-### Data Sources
+Merging fills empty fields and joins `source_name`. After scraping, `compact_duplicates` writes merged rows back and deletes removed SQLite rows. `python scripts/dedupe_events_json.py` applies the same rules to the committed snapshot (`--dry-run` reported `85 -> 85, would remove 0`).
 
-Bilibili (会员购) · Damai (大麦) · Showstart (秀动) · Maoyan (猫眼) · Piaoxingqiu (票星球) · Yongle (永乐) · ChinaJoy · CIEFC (中国国际动漫节) · Nyato · Weibo (微博)
+Test fixtures in `tests/test_dedup.py` cover the boundaries: `武汉·BanGDream 同人ONLY 3RD` (2026-12-19, ticket URL `…id=1`) and `… DAY2` (2026-12-20, ticket URL `…id=2`) stay separate; the same event listed by Bilibili and Weibo without a Weibo ticket URL merges; `CP2026 同人展` and `CP2026 漫展` three days apart merge, nine days apart do not.
 
-### Deduplication Strategy
+## Export
 
-Two-layer dedup: SHA256 fingerprint for exact matches + fuzzy merge on city/date/title for near-duplicates. Merged events combine fields from multiple sources, and every scrape ends with `compact_duplicates`, which deletes the merged-away rows from SQLite and writes the combined fields back, so the exported dataset stays deduplicated across runs. Records with distinct non-empty ticket URLs are never merged, which keeps separate ticketing products such as DAY1/DAY2 tickets apart.
+`python main.py export` writes `events.json` (or `COMI_EXPORT_PATH`). Every record must pass validation before anything is written: required fields, valid ISO dates with `end_date >= start_date`, venue only with a city, http(s) ticket URLs whose host matches the source allowlist, ISO `scraped_at` and confidence in [0, 1]. Records with status `已结束` or whose cutoff (`end_date`, otherwise `start_date + 7 days`) is before today are dropped. There is no 90-day future window. On failure, all issues are logged, the existing file is left unchanged and the process exits with code 1; writes are atomic. The output field list is in [docs/architecture.md](docs/architecture.md#4-export-and-validation).
 
-## Usage
+## Installation and usage
+
+Requires Python 3.11+.
 
 ```bash
 pip install -r requirements.txt
-python main.py scrape   # Scrape all platforms
-python main.py export   # Export events.json
-python main.py notify   # Push notifications (configure keys first)
-python main.py run      # All three steps
+python -m playwright install chromium
+
+python main.py scrape            # all sources (equivalent to: scrape all)
+python main.py scrape ticketing  # ticketing adapters only
+python main.py scrape social     # Weibo only
+python main.py export            # validate and write events.json
+python main.py notify            # push up to 5 upcoming on-sale events
+python main.py run               # scrape, export and notify
+python main.py stats             # per-source state
 ```
 
-For optional model extraction, install `pip install openai` (or `uv sync --extra llm --no-install-project`) and set `DEEPSEEK_API_KEY`. Without the SDK or key, social posts use deterministic parsing.
+Optional structured extraction for social posts: `pip install openai` (or `uv sync --extra llm --no-install-project`) and set `DEEPSEEK_API_KEY`. Without the key or SDK, posts are parsed by deterministic rules.
 
-`export` validates every record before writing: required fields (id, source type, source name, title, category, start date), real ISO dates with the end date not before the start date, a city whenever a venue is set, and ticket URLs that belong to the declared platform. On validation failure it logs each offending record and exits with status 1 without overwriting the previous `events.json`; writes are atomic.
+Development and tests (the CI workflow uses uv):
 
-## Web Frontend
+```bash
+uv sync --locked --extra dev --no-install-project
+uv run pytest tests/ -q
+python scripts/dedupe_events_json.py --dry-run
+```
 
-The Astro site in `web/` renders the dataset from `web/src/data/events.json`:
+Unit tests use fixtures and do not call live source websites.
+
+## Web frontend
+
+The Astro site in `web/` renders `web/src/data/events.json`:
 
 ```bash
 cd web
@@ -70,77 +99,79 @@ npm run build   # static output in web/dist/
 npm run dev     # local preview
 ```
 
-The scheduled workflow copies the exported file to `web/src/data/events.json` and commits it; build the site from that snapshot. For a local run, copy the export there first.
+The scheduled workflow copies the exported `events.json` to `web/src/data/events.json` and commits it. Copy it manually before a local build. This repository contains no deployment configuration; the public site was verified at <https://comi.dreamnight.net.cn>.
 
-### Design
+## Scheduling and CI
 
-The frontend uses DNDL 4.0. `web/public/vendor/dndl4/` holds the fixed layer copied unchanged from dreamnight-design (`dndl-4.0` branch, commit 44ae52b): `tokens.css`, `dndl.css`, `js/dndl.js` and `assets/` (icons, mark, favicon and the Noto Sans SC, Saira and IBM Plex Mono fonts). Page styles live in `web/src/styles/site.css`, consume only `var(--dndl-*)` tokens, and product classes are prefixed `cr-`. Surfaces are square, the default surface is paper with an ink top bar and footer, and motion only explains state. Decisions are recorded in [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md).
+- `.github/workflows/schedule.yml` runs at 02:00 UTC daily and on manual dispatch: installs dependencies, Chromium, runs `python main.py run`, commits `web/src/data/events.json`, and uploads `events.json`, `events.db`, `comiradar.log` as a 7-day artifact.
+- `.github/workflows/ci.yml` runs ruff, mypy, bandit and pip-audit, and pytest with coverage ≥70% on Python 3.11, 3.12 and 3.13 for pushes and pull requests targeting `main`.
+
+## Design
+
+The frontend follows DNDL 4.0. `web/public/vendor/dndl4/` holds the fixed layer copied from `dreamnight-design` branch `dndl-4.0` at commit `44ae52b` (`tokens.css`, `dndl.css`, `js/dndl.js`, `assets/`). Page styles live in `web/src/styles/site.css` and consume `var(--dndl-*)` tokens; product classes use the `cr-` prefix. Decisions are recorded in [docs/DNDL-DECISIONS.md](docs/DNDL-DECISIONS.md).
+
+### Screenshots
+
+<img src="./docs/screenshots/dndl4/events-1440.png" alt="ComiRadar events page at 1440 by 900 pixels: filters and chronological event rows" width="880">
+
+*Events page: filters are stored in the URL and rows expand in place.*
+
+<img src="./docs/screenshots/dndl4/event-1440.png" alt="ComiRadar event detail page with record fields, source excerpt and confidence" width="880">
+
+*Event detail page: record fields, source excerpt and source confidence.*
+
+<img src="./docs/screenshots/dndl4/data-1440.png" alt="ComiRadar data page: field dictionary, pipeline steps, source table and table of contents" width="880">
+
+*Data page: field dictionary, pipeline description and source table.*
+
+<img src="./docs/screenshots/dndl4/home-390.png" alt="ComiRadar home page at 390 px width" width="330">
+
+*Home page at 390 px; navigation moves into the top bar menu.*
+
+<img src="./docs/screenshots/dndl4/events-390.png" alt="ComiRadar events page at 390 px width with the filter panel collapsed" width="330">
+
+*Events page at 390 px; the filter panel is collapsed and records appear first.*
 
 ## Docker
 
 ```bash
-# Build and run the full pipeline
-docker compose run --rm comiradar
-
-# Run individual steps
-docker compose run --rm scrape   # scrape only
-docker compose run --rm export   # export only
-docker compose run --rm notify   # notifications only
-
-# Data persists in ./data/
+docker compose run --rm comiradar   # full pipeline (scrape, export, notify)
+docker compose run --rm scrape      # scrape only (profile: manual)
+docker compose run --rm export      # export only (profile: manual)
+docker compose run --rm notify      # notify only (profile: manual)
 ```
 
-## Configuration
+The image is built from `Dockerfile` (Python 3.12 + Chromium) with `python main.py` as entrypoint. Compose mounts `./.env` read-only at `/app/.env` and `./data` at `/app/data`. Only the export file (`/app/data/events.json`) is written to the mounted data directory; the SQLite database (`/app/events.db`) and `health.json` (`/app/health.json`) are not persisted across container replacement.
 
-Edit `config.py` to set notification keys:
+## Configuration and environment variables
 
-```python
-NOTIFIERS = {
-    "serverchan": {"key": "your-SendKey"},
-    "bark": {"url": "https://api.day.app/your-key"},
-}
-```
+`config.py` reads environment variables and loads `.env` from the repository root. Notification keys are environment variables, not values in `config.py`.
 
-## Environment Variables
+| Variable | Purpose |
+| --- | --- |
+| `BILI_BUVID3`, `BILI_SESSDATA`, `BILI_BILI_JCT` | Optional Bilibili cookies; some endpoints may require them |
+| `DAMAI_COOKIE2`, `DAMAI_M_H5_TK` | Damai cookies |
+| `DAMAI_APP_KEY` | Damai mtop app key; the Damai adapter fails without it |
+| `DEEPSEEK_API_KEY` | Optional DeepSeek key for structured extraction of social posts; deterministic parsing is used when absent |
+| `SERVERCHAN_KEY` | Optional ServerChan send key for `notify` |
+| `BARK_URL` | Optional Bark base URL for `notify` |
+| `COMI_EXPORT_PATH` | Export path; defaults to `events.json` in the repository root |
 
-| Variable | Description |
-|----------|-------------|
-| `BILI_BUVID3` | Bilibili cookie `buvid3` |
-| `BILI_SESSDATA` | Bilibili cookie `SESSDATA` |
-| `BILI_BILI_JCT` | Bilibili cookie `bili_jct` |
-| `DAMAI_M_H5_TK` | Damai cookie `m_h5_tk` |
-| `DAMAI_COOKIE2` | Damai cookie `cookie2` |
-| `DEEPSEEK_API_KEY` | Optional DeepSeek key for structured social-post extraction; deterministic parsing is used without it |
-| `COMI_EXPORT_PATH` | Export path (optional, defaults to project directory) |
+At startup `validate_config()` logs warnings for missing DeepSeek key, Bilibili cookies, Damai app key and notifiers.
 
-## Blog Integration
+## Limitations
 
-This repo is included as a git submodule in [Blog-mizuki](https://github.com/dreamnight16/Blog-mizuki). GitHub Actions runs the scraper on schedule, and results auto-sync to the [events page](https://comi.dreamnight.net.cn).
-
-## Tech Stack
-
-- **Scraping**: Python 3.11+ · Playwright · HTTPX
-- **Storage**: SQLite
-- **Scheduling**: GitHub Actions (cron)
-- **Web**: Astro static site (`web/`)
-- **Integration**: Git submodule → Astro blog
+- The latest snapshot contains only Bilibili and Weibo records; the other eight adapters returned nothing in that run and their live behavior is unverified.
+- Weibo extraction is heuristic: 25 of 50 Weibo records have no city, all Weibo records have status 预告 and confidence 0.3, and card text is truncated at 500 characters.
+- `notify` sends up to 5 upcoming on-sale events on each call; it does not track what was already sent.
+- See [docs/architecture.md](docs/architecture.md#6-known-limitations) for adapter defects.
 
 ## Related
 
-- [chinese-scraper-utils](https://github.com/dreamnight16/chinese-scraper-utils) — Shared utilities extracted from this project
-- [Blog-mizuki](https://github.com/dreamnight16/Blog-mizuki) — Events data displayed at dreamnight.net.cn/anime-events (current)
-- [myBlog](https://github.com/dreamnight16/myBlog) — Previous blog (archived)
+- [chinese-scraper-utils](https://github.com/dreamnight16/chinese-scraper-utils) — shared scraping and normalization helpers pinned in `requirements.txt`
+- [dreamnight-design](https://github.com/dreamnight16/dreamnight-design) — DNDL 4.0 fixed layer
+- [ComiRadar public site](https://comi.dreamnight.net.cn)
 
 ## License
 
-MIT
-
----
-
-<div align="center">
-
-**Language / 语言 / 言語**
-
-[**English**](README.md) | [**简体中文**](README.zh-CN.md) | [**繁體中文**](README.zh-Hant.md) | [**日本語**](README.ja.md)
-
-</div>
+[MIT](LICENSE)
