@@ -1,12 +1,12 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   records,
   snapshot,
   snapshotTimes,
   sourceBuckets,
   type EventItem,
-} from '../../lib/events';
+} from '../lib/events';
 
 const sources = sourceBuckets();
 const stamp = snapshotTimes(snapshot.pendingScrapedAt);

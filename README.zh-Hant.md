@@ -74,7 +74,7 @@ npm run dev     # 本地預覽
 
 ### 設計
 
-前端採用 DNDL 4.0。`web/public/vendor/dndl4/` 存放自 dreamnight-design（`dndl-4.0` 分支，提交 5a03c98）原樣複製的固定層：`tokens.css`、`dndl.css`、`js/dndl.js` 與 `assets/`（圖示、標誌、favicon 及 Noto Sans SC、Saira、IBM Plex Mono 字型）。頁面樣式在 `web/src/styles/site.css`，只消費 `var(--dndl-*)` 語意令牌，產品類別統一 `cr-` 前綴。介面為直角，預設紙面表面配墨色頂列與頁尾，動效只解釋狀態。實作決策記錄於 [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md)。
+前端採用 DNDL 4.0。`web/public/vendor/dndl4/` 存放自 dreamnight-design（`dndl-4.0` 分支，提交 44ae52b）原樣複製的固定層：`tokens.css`、`dndl.css`、`js/dndl.js` 與 `assets/`（圖示、標誌、favicon 及 Noto Sans SC、Saira、IBM Plex Mono 字型）。頁面樣式在 `web/src/styles/site.css`，只消費 `var(--dndl-*)` 語意令牌，產品類別統一 `cr-` 前綴。介面為直角，預設紙面表面配墨色頂列與頁尾，動效只解釋狀態。實作決策記錄於 [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md)。
 
 ## Docker
 

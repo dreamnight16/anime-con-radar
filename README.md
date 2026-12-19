@@ -74,7 +74,7 @@ The scheduled workflow copies the exported file to `web/src/data/events.json` an
 
 ### Design
 
-The frontend uses DNDL 4.0. `web/public/vendor/dndl4/` holds the fixed layer copied unchanged from dreamnight-design (`dndl-4.0` branch, commit 5a03c98): `tokens.css`, `dndl.css`, `js/dndl.js` and `assets/` (icons, mark, favicon and the Noto Sans SC, Saira and IBM Plex Mono fonts). Page styles live in `web/src/styles/site.css`, consume only `var(--dndl-*)` tokens, and product classes are prefixed `cr-`. Surfaces are square, the default surface is paper with an ink top bar and footer, and motion only explains state. Decisions are recorded in [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md).
+The frontend uses DNDL 4.0. `web/public/vendor/dndl4/` holds the fixed layer copied unchanged from dreamnight-design (`dndl-4.0` branch, commit 44ae52b): `tokens.css`, `dndl.css`, `js/dndl.js` and `assets/` (icons, mark, favicon and the Noto Sans SC, Saira and IBM Plex Mono fonts). Page styles live in `web/src/styles/site.css`, consume only `var(--dndl-*)` tokens, and product classes are prefixed `cr-`. Surfaces are square, the default surface is paper with an ink top bar and footer, and motion only explains state. Decisions are recorded in [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md).
 
 ## Docker
 

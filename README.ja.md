@@ -74,7 +74,7 @@ npm run dev     # ローカルプレビュー
 
 ### デザイン
 
-フロントエンドは DNDL 4.0 に従います。`web/public/vendor/dndl4/` に dreamnight-design（`dndl-4.0` ブランチ、コミット 5a03c98）からそのまま複製した固定層 `tokens.css`、`dndl.css`、`js/dndl.js`、`assets/`（アイコン、マーク、favicon、Noto Sans SC・Saira・IBM Plex Mono フォント）を置いています。ページスタイルは `web/src/styles/site.css` にあり、`var(--dndl-*)` トークンのみを消費し、製品固有のクラスは `cr-` 接頭辞です。角は直角、既定のペーパー面にインク色のトップバーとフッター、モーションは状態のみを説明します。実装判断は [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md) に記録しています。
+フロントエンドは DNDL 4.0 に従います。`web/public/vendor/dndl4/` に dreamnight-design（`dndl-4.0` ブランチ、コミット 44ae52b）からそのまま複製した固定層 `tokens.css`、`dndl.css`、`js/dndl.js`、`assets/`（アイコン、マーク、favicon、Noto Sans SC・Saira・IBM Plex Mono フォント）を置いています。ページスタイルは `web/src/styles/site.css` にあり、`var(--dndl-*)` トークンのみを消費し、製品固有のクラスは `cr-` 接頭辞です。角は直角、既定のペーパー面にインク色のトップバーとフッター、モーションは状態のみを説明します。実装判断は [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md) に記録しています。
 
 ## Docker
 

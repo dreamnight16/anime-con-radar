@@ -1,6 +1,6 @@
 # anime-con-radar · DNDL 4.0 迁移决策
 
-本文件记录 Web 端从旧固定层迁移到 DNDL 4.0 的实现决定。固定层来源为 dreamnight-design 的 `dndl-4.0` 分支提交 `5a03c9861a2e5826fb85a4c6bc4835d46731ead5`，只读复制，未手改。
+本文件记录 Web 端从旧固定层迁移到 DNDL 4.0 的实现决定。固定层来源为 dreamnight-design 的 `dndl-4.0` 分支提交 `44ae52b45343494d5b753aaa8998d95a7e852852`（在 `5a03c98` 基础上仅修复 `dndl.css` 中 ink 抽屉头部关闭按钮样式），只读复制，未手改。
 
 ## 固定层
 
@@ -9,12 +9,12 @@
 | 文件 | SHA256 |
 | --- | --- |
 | `tokens.css` | `211673D5C41E0CCF4B546F543DA29C0EF545FFD0CB921155BA00BD0A17AC8F92` |
-| `dndl.css` | `08FA543BC07CA9C4846A0B8AE2D58C11936FE4BE13B0D21CD73892D1857EE4DD` |
+| `dndl.css` | `CDA01DD2A4ED6D01903EBDD8DBE315F8796F58C682C1B96A26F600B6B605042D` |
 | `js/dndl.js` | `C8F1EF54DA518A1460E7A276F2950AF12F0931C38D8F42AFB0E36B30C9631072` |
 | `assets/icons.svg` | `C6A77DF5D0B39CB6FB1B8E24C5A587D76E7739EDA8D99EEACB05C2939380B96B` |
 | `assets/mark.svg` | `81618F582BB6B98E4CD802165E7B9FC94C03370322F2F91BC2694F05E08AD8D7` |
 
-字体在 `web/public/vendor/dndl4/assets/fonts/`：Noto Sans SC（`noto-sans-sc-sub.woff2`）、Saira（`saira-var.ttf`）、IBM Plex Mono（`plex-mono.woff2`），另含 `Saira-OFL.txt`。`favicon.svg` 与 `mark.svg` 一并复制。旧固定层目录 `web/public/vendor/dndl3/` 已删除，业务代码中无旧前缀、旧 Token 或旧字体引用。
+字体在 `web/public/vendor/dndl4/assets/fonts/`：Noto Sans SC（`noto-sans-sc-sub.woff2`）、Saira（`saira-var.ttf`）、IBM Plex Mono（`plex-mono.woff2`），另含 `Saira-OFL.txt`。`favicon.svg` 与 `mark.svg` 一并复制。旧固定层目录已删除，业务代码中无旧前缀、旧 Token 或旧字体引用。
 
 固定层只加载一次 `/vendor/dndl4/js/dndl.js`（defer，自初始化），页面不写第二份运行时。
 
@@ -56,4 +56,9 @@
 
 ## 验收
 
-_待构建与真实截图完成后在此补记。_
+- 构建：源文件在 `C:\dev\m-astro-build\anime` 做逐文件哈希比对，`src/` 与 `public/` 与仓库一致（0 差异）；`npm ci` 后执行 `npm run build`，退出码 0，生成 124 页（Astro 7.3.7，`Complete!`）。固定层更新到 44ae52b 后重新构建，退出码 0，仍为 124 页。
+- 真实浏览器：本地静态服务（4411 端口）访问构建产物，`F:/dev/tools/shot.mjs` 在 1440×900 与 390×844 下逐页取证。共 9 张：`home-1440`、`events-1440`、`event-1440`、`data-1440`、`cities-1440`、`category-1440`、`home-390`、`events-390`、`event-390`（图片均在 `docs/screenshots/dndl4/`）。每页 `document.documentElement.scrollWidth` 等于视口宽度、无横向溢出，Noto Sans SC / Saira / IBM Plex Mono 三个字体均为 loaded，404 与 console error 均为 0，超宽元素列表为空。已逐张打开检查构图、裁切、字重与移动端折叠。
+- 交互与无障碍：移动端抽屉可打开，关闭按钮在 ink 抽屉头部透明可见（固定层 44ae52b 修复，本仓库未写覆盖样式）；筛选面板在 390 宽默认折叠，`details[data-filter-panel]` 的展开与筛选脚本保留。
+- 静态审计：`node F:/dev/tools/audit-dndl4.mjs F:/dev/repos/anime-con-radar` 退出码 0，error 0、warning 0；旧前缀、旧固定层目录与旧设计文档引用的手工检索结果均为 0。
+- 脚本回归：`node scripts/check-phase-note.mjs`（在 `web/` 下执行）退出码 0，输出 `phaseNote regression OK: 85 records, one phase label each`。
+- 未验证项：本仓库 Python 管线与测试未改动，未在本次迁移中重跑；F: 盘本地 `node_modules` 安装受环境限制，构建在字节一致的 C: 镜像目录执行。
