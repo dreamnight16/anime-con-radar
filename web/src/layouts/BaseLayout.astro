@@ -5,7 +5,7 @@ import { snapshot, snapshotTimes } from '../lib/events';
 interface Props {
   title: string;
   description?: string;
-  /** 顶栏与轨道高亮项；城市/分类详情页归属对应索引。 */
+  /** 顶栏与抽屉高亮项；城市/分类详情页归属对应索引。 */
   active?: 'home' | 'events' | 'cities' | 'data';
   crumb?: string;
 }
@@ -18,14 +18,12 @@ const {
 } = Astro.props;
 
 const nav = [
-  { key: 'home', href: '/', label: '总览', en: 'OVERVIEW' },
-  { key: 'events', href: '/events/', label: '活动台账', en: 'LEDGER' },
-  { key: 'cities', href: '/cities/', label: '城市', en: 'CITIES' },
-  { key: 'data', href: '/data/', label: '数据说明', en: 'DATA' },
+  { key: 'home', href: '/', label: '总览' },
+  { key: 'events', href: '/events/', label: '活动台账' },
+  { key: 'cities', href: '/cities/', label: '城市' },
+  { key: 'data', href: '/data/', label: '数据说明' },
 ] as const;
 
-const current = nav.find((item) => item.key === active)?.label ?? '总览';
-const index = String(nav.findIndex((item) => item.key === active) + 1).padStart(2, '0');
 const stamp = snapshotTimes(snapshot.pendingScrapedAt);
 const stampLabel = stamp ? `快照 ${stamp.cst.slice(0, 16)}` : '无抓取时间';
 ---
@@ -37,92 +35,107 @@ const stampLabel = stamp ? `快照 ${stamp.cst.slice(0, 16)}` : '无抓取时间
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ecece6" />
     <title>{title}</title>
-    <link rel="stylesheet" href="/vendor/dndl3/tokens.css" />
-    <link rel="stylesheet" href="/vendor/dndl3/dndl.css" />
-    <script src="/vendor/dndl3/js/dndl.js" defer></script>
+    <link rel="icon" type="image/svg+xml" href="/vendor/dndl4/assets/favicon.svg" />
+    <link rel="stylesheet" href="/vendor/dndl4/tokens.css" />
+    <link rel="stylesheet" href="/vendor/dndl4/dndl.css" />
+    <script src="/vendor/dndl4/js/dndl.js" defer></script>
   </head>
-  <body class="d3-app">
-    <a class="d3-skip-link" href="#main">跳到主内容</a>
+  <body class="cr-body">
+    <a class="dndl-skip-link" href="#main">跳到主内容</a>
 
-    <aside class="d3-rail" aria-label="ComiRadar 站点索引">
-      <a class="d3-rail__mark" href="/" aria-label="ComiRadar 首页">漫</a>
-      <span class="d3-rail__label" aria-hidden="true">ComiRadar · Anime Convention Radar · 3.0</span>
-      <nav class="d3-rail__index" aria-label="页面索引">
-        {nav.map((item, i) => (
-          <a href={item.href} aria-current={active === item.key ? 'page' : undefined} aria-label={`${item.label} · ${item.en}`}>
-            <span class="cr-rail-num">{String(i + 1).padStart(2, '0')}</span>
-          </a>
-        ))}
-      </nav>
-      <span class="d3-rail__status" aria-hidden="true"></span>
-    </aside>
-
-    <div class="d3-frame">
-      <header class="d3-topbar">
-        <a class="d3-topbar__brand" href="/">漫 <span class="cr-brand-sub">COMIRADAR / {index} · {crumb ?? current}</span></a>
-        <nav class="d3-topbar__nav" aria-label="主导航">
-          {nav.map((item, i) => (
-            <a class="d3-topbar__link" href={item.href} aria-current={active === item.key ? 'page' : undefined}>
-              {String(i + 1).padStart(2, '0')} <span class="cr-nav-label">{item.label}</span>
+    <header class="dndl-topbar" data-surface="ink">
+      <div class="dndl-container dndl-container--wide dndl-topbar__inner">
+        <a class="dndl-brand" href="/" aria-label="ComiRadar 首页">
+          <svg class="dndl-brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" />
+            <rect x="6" y="6" width="5" height="20" fill="var(--dndl-header-blue)" />
+            <rect x="15" y="6" width="11" height="5" fill="currentColor" />
+            <rect x="15" y="15" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <span class="dndl-brand__name">ComiRadar</span>
+          <span class="dndl-brand__sub">漫展雷达</span>
+        </a>
+        <nav class="dndl-nav" aria-label="主导航">
+          {nav.map((item) => (
+            <a class="dndl-nav__link" href={item.href} aria-current={active === item.key ? 'page' : undefined}>
+              {item.label}
             </a>
           ))}
         </nav>
-        <span class="d3-topbar__spacer"></span>
-        <span class="d3-topbar__meta cr-topstamp">{stampLabel}</span>
-        <button
-          class="d3-btn d3-btn--ghost d3-btn--sm d3-btn--icon"
-          type="button"
-          data-theme-toggle
-          data-theme-label="主题"
-          aria-label="切换纸面 / 终端主题"
-          data-tooltip="纸面 / 终端"
-          data-tooltip-pos="bottom"
-        >◐</button>
-      </header>
+        <div class="dndl-topbar__tools">
+          <span class="dndl-topbar__rev">{stampLabel}</span>
+          <button
+            class="dndl-btn dndl-btn--icon dndl-btn--sm dndl-nav-toggle"
+            type="button"
+            aria-label="打开导航菜单"
+            data-dndl-drawer-open="#mobile-menu"
+          >
+            <svg aria-hidden="true" focusable="false"><use href="/vendor/dndl4/assets/icons.svg#i-menu"></use></svg>
+          </button>
+        </div>
+      </div>
+    </header>
 
-      <main id="main"><div class="d3-page"><slot /></div></main>
+    <dialog class="dndl-drawer" id="mobile-menu" aria-label="站点导航">
+      <div class="dndl-drawer__head">
+        <span class="dndl-brand__name">ComiRadar</span>
+        <button class="dndl-btn dndl-btn--icon" type="button" aria-label="关闭导航菜单" data-dndl-dialog-close>
+          <svg aria-hidden="true" focusable="false"><use href="/vendor/dndl4/assets/icons.svg#i-close"></use></svg>
+        </button>
+      </div>
+      <nav class="dndl-drawer__nav" aria-label="移动导航">
+        {nav.map((item) => (
+          <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>{item.label}</a>
+        ))}
+      </nav>
+      <div class="dndl-drawer__foot">
+        <p>{stamp ? <>快照 {stamp.cst}<br />{stamp.utc}</> : '数据中未提供抓取时间'}</p>
+        <p>{snapshot.total} 条记录 · 进行中 {snapshot.ongoing} · 即将开始 {snapshot.upcoming} · 已结束 {snapshot.past}</p>
+      </div>
+    </dialog>
 
-      <footer class="cr-footer">
-        <div class="cr-footer__main">
+    <main id="main" tabindex="-1" class="cr-main"><slot /></main>
+
+    <footer class="dndl-footer" data-surface="ink">
+      <div class="dndl-container">
+        <div class="dndl-footer__grid">
           <div>
-            <p class="d3-kicker d3-kicker--plain">COMIRADAR · 漫展雷达</p>
-            <p class="d3-small d3-mt-2 cr-footer__note">
-              全国漫展、同人展与 ACG 演出的公开活动台账。数据由
-              <a href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">anime-con-radar</a>
-              管线每日整理，站点是构建时快照，不发起实时请求。
+            <p class="dndl-footer__title">ComiRadar 漫展雷达</p>
+            <p class="dndl-footer__desc">
+              全国漫展、同人展与 ACG 演出的公开活动台账。数据由 anime-con-radar 管线每日整理，
+              站点是构建时快照，不发起实时请求。
             </p>
           </div>
           <div>
-            <p class="cr-footer__kicker">当前快照</p>
-            <p class="d3-small">{stamp ? <>{stamp.cst}<br />{stamp.utc}</> : '数据中未提供抓取时间'}</p>
-            <p class="d3-small cr-footer__dim">{snapshot.total} 条记录 · 进行中 {snapshot.ongoing} · 即将开始 {snapshot.upcoming} · 已结束 {snapshot.past}</p>
+            <p class="dndl-footer__title">当前快照</p>
+            <p class="dndl-footer__desc">
+              {stamp ? <>{stamp.cst}<br />{stamp.utc}</> : '数据中未提供抓取时间'}<br />
+              {snapshot.total} 条记录 · 进行中 {snapshot.ongoing} · 即将开始 {snapshot.upcoming} · 已结束 {snapshot.past}
+            </p>
           </div>
-          <nav class="cr-footer__links" aria-label="页脚导航">
-            <p class="cr-footer__kicker">索引</p>
-            <a href="/events/">全部活动</a>
-            <a href="/cities/">城市索引</a>
-            <a href="/data/">数据来源与可信度</a>
-          </nav>
           <div>
-            <p class="cr-footer__kicker">项目</p>
-            <a class="cr-footer__link" href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
-            <a class="cr-footer__link" href="https://dreamnight.net.cn" target="_blank" rel="noopener noreferrer">DreamNight ↗</a>
-            <p class="d3-small cr-footer__dim">DNDL 3.0 · Precision Paper</p>
+            <p class="dndl-footer__title">索引</p>
+            <div class="dndl-footer__links">
+              <a href="/events/">全部活动</a>
+              <a href="/cities/">城市索引</a>
+              <a href="/data/">数据说明</a>
+              <a href="https://github.com/dreamnight16/anime-con-radar" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+              <a href="https://dreamnight.net.cn" target="_blank" rel="noopener noreferrer">DreamNight</a>
+            </div>
           </div>
         </div>
-        <p class="cr-footer__meta">
+        <div class="dndl-footer__bar">
           <span>静态构建 · 无实时接口</span>
           <span>数据来自公开票务与社交页面</span>
-          <span>字段缺失时明确标注，不补造</span>
-        </p>
-      </footer>
-    </div>
+          <span>DNDL 4.0</span>
+        </div>
+      </div>
+    </footer>
 
     <script is:inline>
       // 片段导航只滚动，不移动焦点；主动把焦点交给 main，读屏与后续 Tab 才从正文开始。
-      const skipLink = document.querySelector('.d3-skip-link');
+      const skipLink = document.querySelector('.dndl-skip-link');
       const mainRegion = document.getElementById('main');
       skipLink?.addEventListener('click', () => mainRegion?.focus());
 

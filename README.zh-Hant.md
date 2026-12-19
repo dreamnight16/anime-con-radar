@@ -11,27 +11,31 @@
 
 擷取 B站會員購、大麥、秀動、貓眼、票星球、永樂、ChinaJoy、CIEFC、Nyato 等票務來源及微博貼文，統一規範化輸出。公開資料集只包含最近一次實際回傳活動的來源。
 
-以下截圖來自目前 Astro 建置，桌面為 1440×900，行動裝置為 390×844，資料為已提交的 2026-12-06 快照。
+以下截圖來自目前 Astro 建置，桌面為 1440×900，行動裝置為 390×844，資料來自已提交快照。
 
-<img src="./docs/readme/home.png" alt="ComiRadar 首頁：COMIRADAR 字標、下一場活動與 30 天負荷網格" width="880">
+<img src="./docs/screenshots/dndl4/home-1440.png" alt="ComiRadar 首頁：墨色頂列、深色指令標頭、統計列、近期活動與 30 天負荷網格" width="880">
 
-*首頁：從已提交快照渲染的下一場活動與 30 天負荷。*
+*首頁：指令標頭、下一場活動與 30 天負荷，紙面表面。*
 
-<img src="./docs/readme/ledger.png" alt="ComiRadar 活動台帳：分類、來源與階段篩選，下方為按日期排列的記錄" width="880">
+<img src="./docs/screenshots/dndl4/events-1440.png" alt="ComiRadar 活動台帳：分類、來源、階段與城市篩選，下方為按日期排列的記錄" width="880">
 
 *台帳：篩選狀態寫回 URL；記錄原位展開，並可進入穩定詳情頁。*
 
-<img src="./docs/readme/detail.png" alt="ComiRadar 活動詳情：記錄事實、來源、置信度與識別碼" width="880">
+<img src="./docs/screenshots/dndl4/event-1440.png" alt="ComiRadar 活動詳情：記錄事實、原始摘錄與來源信賴度" width="880">
 
-*詳情：單筆記錄的來源、置信度與欄位證據。*
+*詳情：單筆記錄的欄位事實、原始摘錄與來源信賴度。*
 
-<img src="./docs/readme/mobile.png" alt="ComiRadar 活動台帳在 390 像素寬度下，篩選面板預設折疊" width="390">
+<img src="./docs/screenshots/dndl4/data-1440.png" alt="ComiRadar 資料說明：欄位字典、處理流程、來源表與吸頂目錄" width="880">
+
+*資料說明：欄位字典、處理流程與已知缺口，右側為吸頂目錄。*
+
+<img src="./docs/screenshots/dndl4/home-390.png" alt="ComiRadar 首頁在 390 像素寬度下：指令標頭、統計與近期活動" width="330">
+
+*390 像素：首頁，導覽收納進頂列選單。*
+
+<img src="./docs/screenshots/dndl4/events-390.png" alt="ComiRadar 活動台帳在 390 像素寬度下，篩選面板預設折疊" width="330">
 
 *390 像素：篩選面板預設折疊，記錄優先出現。*
-
-<img src="./docs/readme/empty.png" alt="ComiRadar 390 像素寬度下的空狀態：目前篩選沒有符合記錄" width="390">
-
-*390 像素空狀態：篩選組合沒有命中記錄；清除篩選回到完整台帳。*
 
 ### 資料來源
 
@@ -70,7 +74,7 @@ npm run dev     # 本地預覽
 
 ### 設計
 
-前端採用 DNDL 3.0（Precision Paper）。`web/public/vendor/dndl3/` 存放自 dreamnight-design 原樣複製的固定層 `tokens.css`、`dndl.css`、`js/dndl.js` 與 `assets/fonts`；頁面樣式在 `web/src/styles/site.css`，只消費 `var(--d3-*)`，產品類別統一 `cr-` 前綴。介面為直角、四字體角色、控制項高 28/32/40/48，動效只解釋狀態。偏離項目記錄於 [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md)。
+前端採用 DNDL 4.0。`web/public/vendor/dndl4/` 存放自 dreamnight-design（`dndl-4.0` 分支，提交 5a03c98）原樣複製的固定層：`tokens.css`、`dndl.css`、`js/dndl.js` 與 `assets/`（圖示、標誌、favicon 及 Noto Sans SC、Saira、IBM Plex Mono 字型）。頁面樣式在 `web/src/styles/site.css`，只消費 `var(--dndl-*)` 語意令牌，產品類別統一 `cr-` 前綴。介面為直角，預設紙面表面配墨色頂列與頁尾，動效只解釋狀態。實作決策記錄於 [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md)。
 
 ## Docker
 

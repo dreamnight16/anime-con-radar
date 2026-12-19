@@ -11,27 +11,31 @@
 
 Bilibili會員購、大麥、秀動、貓眼、票星球、永樂、ChinaJoy、CIEFC、Nyato などのチケット情報と Weibo の投稿をスクレイピングし、統一フォーマットで出力します。公開データセットには、直近の実行で実際にイベントを返したソースのみが含まれます。
 
-以下のスクリーンショットは現在の Astro ビルド（デスクトップ 1440×900、モバイル 390×844）で、コミット済みの 2026-12-06 スナップショットを使用しています。
+以下のスクリーンショットは現在の Astro ビルド（デスクトップ 1440×900、モバイル 390×844）で、コミット済みスナップショットから描画しています。
 
-<img src="./docs/readme/home.png" alt="ComiRadar ホーム：COMIRADAR のワードマーク、次のイベント、30 日間の負荷グリッド" width="880">
+<img src="./docs/screenshots/dndl4/home-1440.png" alt="ComiRadar ホーム：インク色のトップバー、ダークなコマンドヘッダー、統計ストリップ、注目イベント、30 日間の負荷グリッド" width="880">
 
-*ホーム：コミット済みスナップショットから描画した次のイベントと 30 日間の負荷。*
+*ホーム：コマンドヘッダー、次のイベント、30 日間の負荷グリッド（ペーパー面）。*
 
-<img src="./docs/readme/ledger.png" alt="ComiRadar イベント台帳：カテゴリ・ソース・フェーズの絞り込みと日付順の行" width="880">
+<img src="./docs/screenshots/dndl4/events-1440.png" alt="ComiRadar イベント台帳：カテゴリ・ソース・フェーズ・都市の絞り込みと日付順の行" width="880">
 
 *台帳：絞り込み状態は URL に残り、各レコードはその場で展開して詳細ページへ移動できます。*
 
-<img src="./docs/readme/detail.png" alt="ComiRadar イベント詳細：レコードの事実、ソース、信頼度、識別子" width="880">
+<img src="./docs/screenshots/dndl4/event-1440.png" alt="ComiRadar イベント詳細：レコードの事実、原文の抜粋、ソースの信頼度" width="880">
 
-*詳細：1 件のレコードのソース、信頼度、フィールドの根拠。*
+*詳細：1 件のレコードのフィールド、原文抜粋、ソースの信頼度。*
 
-<img src="./docs/readme/mobile.png" alt="ComiRadar イベント台帳の 390 ピクセル幅表示。絞り込みパネルは折りたたまれている" width="390">
+<img src="./docs/screenshots/dndl4/data-1440.png" alt="ComiRadar データ説明：フィールド辞書、処理フロー、ソース表、追従する目次" width="880">
+
+*データ説明：フィールド辞書、処理フロー、既知のギャップ。右側に追従する目次。*
+
+<img src="./docs/screenshots/dndl4/home-390.png" alt="ComiRadar ホームの 390 ピクセル幅表示：コマンドヘッダー、統計、注目イベント" width="330">
+
+*390 ピクセル：ホーム。ナビゲーションはトップバーのメニューにまとまります。*
+
+<img src="./docs/screenshots/dndl4/events-390.png" alt="ComiRadar イベント台帳の 390 ピクセル幅表示。絞り込みパネルは折りたたまれている" width="330">
 
 *390 ピクセル：絞り込みパネルは折りたたまれ、レコードが先に表示されます。*
-
-<img src="./docs/readme/empty.png" alt="ComiRadar の 390 ピクセル幅での空状態。現在の絞り込みに一致するレコードがない" width="390">
-
-*390 ピクセルの空状態：条件に一致するレコードがない場合。絞り込みを解除すると台帳全体に戻ります。*
 
 ### データソース
 
@@ -70,7 +74,7 @@ npm run dev     # ローカルプレビュー
 
 ### デザイン
 
-フロントエンドは DNDL 3.0（Precision Paper）に従います。`web/public/vendor/dndl3/` に dreamnight-design からそのまま複製した固定層 `tokens.css`、`dndl.css`、`js/dndl.js`、`assets/fonts` を置いています。ページスタイルは `web/src/styles/site.css` にあり、`var(--d3-*)` のみを消費し、製品固有のクラスは `cr-` 接頭辞です。角は直角、フォントは 4 役割、コントロール高は 28/32/40/48、モーションは状態のみを説明します。逸脱事項は [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md) に記録しています。
+フロントエンドは DNDL 4.0 に従います。`web/public/vendor/dndl4/` に dreamnight-design（`dndl-4.0` ブランチ、コミット 5a03c98）からそのまま複製した固定層 `tokens.css`、`dndl.css`、`js/dndl.js`、`assets/`（アイコン、マーク、favicon、Noto Sans SC・Saira・IBM Plex Mono フォント）を置いています。ページスタイルは `web/src/styles/site.css` にあり、`var(--dndl-*)` トークンのみを消費し、製品固有のクラスは `cr-` 接頭辞です。角は直角、既定のペーパー面にインク色のトップバーとフッター、モーションは状態のみを説明します。実装判断は [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md) に記録しています。
 
 ## Docker
 

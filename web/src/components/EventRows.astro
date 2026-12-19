@@ -1,19 +1,19 @@
 ---
 import {
-  type EventGroup,
-  categoryEn,
+  categoryColor,
   cityLabel,
   dateParts,
   eventPath,
   phaseOf,
+  phaseNote,
   priceLabel,
   rangeLabel,
-  phaseNote,
   reliabilityOf,
   snapshotTimes,
   sourceLabel,
   titleParts,
   venueLabel,
+  type EventGroup,
 } from '../lib/events';
 
 interface Props {
@@ -22,26 +22,21 @@ interface Props {
 
 const { groups } = Astro.props;
 
-const phaseName: Record<string, string> = {
-  ongoing: '进行中',
-  upcoming: '即将开始',
-  past: '已结束',
-};
+const PHASE_NAME = { ongoing: '进行中', upcoming: '即将开始', past: '已结束' } as const;
+const ICON = '/vendor/dndl4/assets/icons.svg';
 ---
 
 <ul class="cr-events">
-  {groups.map((group) => {
-    const e = group.rep;
+  {groups.map(({ rep: e, copies }) => {
     const phase = phaseOf(e);
-    const { headline, excerpt, full } = titleParts(e);
     const parts = dateParts(e.startDate);
-    const reliability = reliabilityOf(e);
+    const { headline, excerpt, full } = titleParts(e);
+    const rel = reliabilityOf(e);
+    const stamp = snapshotTimes(e.scrapedAt);
+    const title = sourceLabel(e.sourceName);
     const venue = venueLabel(e);
     const price = priceLabel(e);
-    const stamp = snapshotTimes(e.scrapedAt);
-    const search = [headline, full, e.city, e.venue, e.category, sourceLabel(e.sourceName), e.status]
-      .filter(Boolean)
-      .join(' ');
+    const search = [headline, full, e.city, e.venue, e.category, title, e.status].filter(Boolean).join(' ').toLowerCase();
     return (
       <li
         class="cr-event"
@@ -51,10 +46,11 @@ const phaseName: Record<string, string> = {
         data-source-type={e.sourceType}
         data-phase={phase}
         data-search={search}
+        style={`--cr-cat: ${categoryColor(e.category)}`}
       >
         <details data-expand>
           <summary class="cr-event__sum">
-            <span class="cr-event__date">
+            <span class="cr-event__date" aria-hidden="true">
               <span class="cr-event__day">{parts.d}</span>
               <span class="cr-event__mon">{parts.m} 月</span>
               <span class="cr-event__dow">{parts.weekday}</span>
@@ -62,7 +58,7 @@ const phaseName: Record<string, string> = {
             <span class="cr-event__body">
               <span class="cr-event__kicker">
                 <span class="cr-event__tone" aria-hidden="true"></span>
-                {categoryEn(e.category)} / {phaseName[phase]}
+                {e.category} · {PHASE_NAME[phase]}
               </span>
               <span class="cr-event__title">{headline}</span>
               {excerpt && <span class="cr-event__excerpt">{excerpt}</span>}
@@ -70,31 +66,58 @@ const phaseName: Record<string, string> = {
                 <span>{rangeLabel(e)}</span>
                 <span>{cityLabel(e)}</span>
                 {venue && <span>{venue}</span>}
-                <span>{sourceLabel(e.sourceName)} · {reliability.short}</span>
-                {group.copies > 1 && <span class="cr-event__dup">同源重复 ×{group.copies}</span>}
+                <span>{title} · {rel.short}</span>
+                {copies > 1 && <span class="cr-event__dup">同源重复 ×{copies}</span>}
               </span>
             </span>
             <span class="cr-event__action" aria-hidden="true">
               <span class="when-closed">展开</span>
               <span class="when-open">收起</span>
-              <span class="cr-event__plus">+</span>
+              <svg aria-hidden="true" focusable="false"><use href={`${ICON}#i-chevron-down`}></use></svg>
             </span>
           </summary>
 
           <div class="cr-event__panel">
             <dl class="cr-facts">
-              <div><dt>日期</dt><dd>{rangeLabel(e)}</dd></div>
-              <div><dt>阶段</dt><dd>{phaseNote(e)}</dd></div>
-              <div><dt>城市</dt><dd>{cityLabel(e)}</dd></div>
-              <div><dt>场地</dt><dd>{venue ?? (e.sourceType === 'ticketing' ? '未提供' : '社交来源不展示场地碎片')}</dd></div>
-              <div><dt>票价</dt><dd>{price ?? '未提供'}</dd></div>
-              <div><dt>来源</dt><dd>{sourceLabel(e.sourceName)} · {reliability.label}</dd></div>
-              <div><dt>置信度</dt><dd>{Math.round(e.confidence * 100)}% · {e.status}</dd></div>
-              <div><dt>入库时间</dt><dd>{stamp?.cst ?? '未提供'}</dd></div>
-              <div class="cr-fact--wide"><dt>记录 ID</dt><dd><code>{e.id}</code></dd></div>
+              <div>
+                <dt>日期</dt>
+                <dd>{rangeLabel(e)}</dd>
+              </div>
+              <div>
+                <dt>阶段</dt>
+                <dd>{phaseNote(e)}</dd>
+              </div>
+              <div>
+                <dt>城市</dt>
+                <dd>{cityLabel(e)}</dd>
+              </div>
+              <div>
+                <dt>场地</dt>
+                <dd>{venue ?? (e.sourceType === 'ticketing' ? '未提供' : '社交来源不展示场地碎片')}</dd>
+              </div>
+              <div>
+                <dt>票价</dt>
+                <dd>{price ?? '未提供'}</dd>
+              </div>
+              <div>
+                <dt>来源</dt>
+                <dd>{title} · {rel.label}</dd>
+              </div>
+              <div>
+                <dt>置信度</dt>
+                <dd>{Math.round(e.confidence * 100)}% · {e.status}</dd>
+              </div>
+              <div>
+                <dt>入库时间</dt>
+                <dd>{stamp?.cst ?? '未提供'}</dd>
+              </div>
+              <div class="cr-fact--wide">
+                <dt>记录 ID</dt>
+                <dd><code class="cr-code">{e.id}</code></dd>
+              </div>
             </dl>
 
-            <p class="cr-event__source">{reliability.note}</p>
+            <p class="cr-event__source">{rel.note}</p>
 
             {excerpt && (
               <blockquote class="cr-event__original">
@@ -103,14 +126,22 @@ const phaseName: Record<string, string> = {
               </blockquote>
             )}
 
-            {group.copies > 1 && (
-              <p class="cr-dup">同一来源、日期、分类与标题下有 {group.copies} 条记录；列表合并展示，不隐藏原始数量。</p>
+            {copies > 1 && (
+              <p class="cr-dup">
+                同一来源、日期、分类与标题下有 {copies} 条记录；列表合并展示，不隐藏原始数量。
+              </p>
             )}
 
             <div class="cr-event__actions">
-              <a class="d3-btn d3-btn--outline d3-btn--sm" href={eventPath(e.id)}>独立记录页 →</a>
+              <a class="dndl-btn dndl-btn--outline" href={eventPath(e.id)}>
+                独立记录页
+                <svg aria-hidden="true" focusable="false"><use href={`${ICON}#i-arrow-right`}></use></svg>
+              </a>
               {e.ticketUrl ? (
-                <a class="d3-btn d3-btn--primary d3-btn--sm" href={e.ticketUrl} target="_blank" rel="noopener noreferrer">前往票务平台 ↗</a>
+                <a class="dndl-btn dndl-btn--primary" href={e.ticketUrl} target="_blank" rel="noopener noreferrer">
+                  前往票务平台
+                  <svg aria-hidden="true" focusable="false"><use href={`${ICON}#i-external`}></use></svg>
+                </a>
               ) : (
                 <p class="cr-event__social">该记录来自社交平台公开动态，暂无可靠购票链接；请以主办方公布信息为准。</p>
               )}

@@ -11,27 +11,31 @@
 
 Scrapes Bilibili (会员购), Damai, Showstart, Maoyan, Piaoxingqiu, Yongle, ChinaJoy, CIEFC and Nyato ticketing sources, plus Weibo posts. Each platform has its own parser, unified into a normalized event schema. The public dataset only contains sources that actually returned events in the latest run.
 
-Screens below are the current Astro build at 1440×900 (mobile at 390×844), using the committed 2026-12-06 snapshot.
+Screens below are the current Astro build at 1440×900 (mobile at 390×844), rendered from the committed snapshot.
 
-<img src="./docs/readme/home.png" alt="ComiRadar home page: the COMIRADAR wordmark, the next event, and a 30-day load grid" width="880">
+<img src="./docs/screenshots/dndl4/home-1440.png" alt="ComiRadar home page with ink top bar, dark command header, statistic strip, featured event and 30-day load grid" width="880">
 
-*Home: the next record and 30-day load, rendered from the committed snapshot.*
+*Home: command header, next event and 30-day load grid on the paper surface.*
 
-<img src="./docs/readme/ledger.png" alt="ComiRadar event ledger with category, source and phase filters above dated rows" width="880">
+<img src="./docs/screenshots/dndl4/events-1440.png" alt="ComiRadar event ledger with category, source, phase and city filters above dated record rows" width="880">
 
 *Ledger: filter state stays in the URL; each record expands in place and links to a stable detail page.*
 
-<img src="./docs/readme/detail.png" alt="ComiRadar event detail page with record facts, source, confidence and identifiers" width="880">
+<img src="./docs/screenshots/dndl4/event-1440.png" alt="ComiRadar event detail page with record facts, original excerpt and confidence" width="880">
 
-*Detail: source, confidence and field evidence for one record.*
+*Detail: record facts, original excerpt and source confidence for one record.*
 
-<img src="./docs/readme/mobile.png" alt="ComiRadar event ledger at 390 pixels wide with the filter panel collapsed" width="390">
+<img src="./docs/screenshots/dndl4/data-1440.png" alt="ComiRadar data page with field dictionary, pipeline steps, source table and sticky table of contents" width="880">
+
+*Data: field dictionary, pipeline and known gaps with a sticky table of contents.*
+
+<img src="./docs/screenshots/dndl4/home-390.png" alt="ComiRadar home page at 390 pixels wide: command header, statistics and featured event" width="330">
+
+*390 px: home page with navigation collapsed into the top bar menu.*
+
+<img src="./docs/screenshots/dndl4/events-390.png" alt="ComiRadar event ledger at 390 pixels wide with the filter panel collapsed" width="330">
 
 *390 px: the filter panel is collapsed so records come first.*
-
-<img src="./docs/readme/empty.png" alt="ComiRadar empty state at 390 pixels wide: no records match the current filters" width="390">
-
-*390 px empty state: a filter combination with no matches; clearing filters returns to the full ledger.*
 
 ### Data Sources
 
@@ -70,7 +74,7 @@ The scheduled workflow copies the exported file to `web/src/data/events.json` an
 
 ### Design
 
-The frontend uses DNDL 3.0 (Precision Paper). `web/public/vendor/dndl3/` holds the frozen fixed layer — `tokens.css`, `dndl.css`, `js/dndl.js` and `assets/fonts` — copied unchanged from dreamnight-design. Page styles live in `web/src/styles/site.css`, consume only `var(--d3-*)`, and product classes are prefixed `cr-`. Corners are square, fonts keep four roles, controls are 28/32/40/48 high, and motion only explains state. Deviations are recorded in [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md).
+The frontend uses DNDL 4.0. `web/public/vendor/dndl4/` holds the fixed layer copied unchanged from dreamnight-design (`dndl-4.0` branch, commit 5a03c98): `tokens.css`, `dndl.css`, `js/dndl.js` and `assets/` (icons, mark, favicon and the Noto Sans SC, Saira and IBM Plex Mono fonts). Page styles live in `web/src/styles/site.css`, consume only `var(--dndl-*)` tokens, and product classes are prefixed `cr-`. Surfaces are square, the default surface is paper with an ink top bar and footer, and motion only explains state. Decisions are recorded in [`docs/DNDL-DECISIONS.md`](docs/DNDL-DECISIONS.md).
 
 ## Docker
 

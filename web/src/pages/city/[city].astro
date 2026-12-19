@@ -1,129 +1,169 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EventRows from '../../components/EventRows.astro';
-import { byMonth, cityBuckets, citySlug, dateParts, phaseOf, records, shortDate } from '../../lib/events';
+import {
+  byMonth,
+  cityBuckets,
+  dateParts,
+  phaseOf,
+  records,
+  shortDate,
+  type EventItem,
+} from '../../lib/events';
 
 export function getStaticPaths() {
-  return cityBuckets().map((city) => ({
-    params: { city: city.slug },
-    props: { name: city.name },
-  }));
+  return cityBuckets().map((c) => ({ params: { city: c.slug }, props: { name: c.name } }));
 }
 
-const { name } = Astro.props as { name: string };
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
 const inCity = records
   .filter((e) => e.city === name)
-  .sort((a, b) => a.startDate.localeCompare(b.startDate));
-const ongoing = inCity.filter((e) => phaseOf(e) === 'ongoing');
-const upcoming = inCity.filter((e) => phaseOf(e) === 'upcoming');
-const past = inCity
-  .filter((e) => phaseOf(e) === 'past')
-  .sort((a, b) => b.startDate.localeCompare(a.startDate));
+  .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id));
+const at = (p: string) => inCity.filter((e) => phaseOf(e) === p);
+const ongoing = at('ongoing');
+const upcoming = at('upcoming');
+const past = at('past').sort((a, b) => b.startDate.localeCompare(a.startDate) || a.id.localeCompare(b.id));
+const active: EventItem[] = [...ongoing, ...upcoming];
+const activeCount = active.length;
+const nextDate = active.length > 0 ? active.map((e) => e.startDate).sort()[0] : null;
+const nextParts = nextDate ? dateParts(nextDate) : null;
 
-const sections = [
-  { key: 'ongoing', label: `在 ${name} 进行中`, note: '展期覆盖今天', items: ongoing },
-  { key: 'upcoming', label: `${name} 即将开始`, note: '开始日期在今天之后', items: upcoming },
-];
-const pastBuckets = byMonth(past);
-
-// 交错入场索引在多段列表之间保持连续。
-let cursor = 0;
-const withIndex = sections.map((section) => {
-  const buckets = byMonth(section.items);
-  const start = cursor;
-  cursor += buckets.reduce((n, b) => n + b.groups.length, 0);
-  return { ...section, buckets, start };
-});
-const pastStart = cursor;
-
-const nextDate = [...ongoing, ...upcoming].map((e) => e.startDate).sort()[0] ?? null;
-const activeCount = ongoing.length + upcoming.length;
+const ongoingMonths = byMonth(ongoing);
+const upcomingMonths = byMonth(upcoming);
+const pastMonths = byMonth(past);
 ---
 
 <BaseLayout
-  title={`${name} 的漫展与 ACG 演出 — ComiRadar`}
-  description={`${name} 的漫展、同人展与 ACG 演出记录，共 ${inCity.length} 条。`}
+  title={`${name} · 城市活动 · ComiRadar`}
+  description={`ComiRadar 的${name}活动记录：共 ${inCity.length} 条，其中尚未结束 ${activeCount} 条。`}
   active="cities"
-  crumb={name}
 >
-  <p class="cr-detail-back"><a class="d3-btn d3-btn--ghost d3-btn--sm" href="/cities/">← 返回城市索引</a></p>
-
-  <header class="cr-page-head">
-    <div>
-      <p class="d3-kicker">CITY / {citySlug(name).toUpperCase()}</p>
-      <h1 class="cr-page-head__title">{name}</h1>
-      <p class="cr-page-head__lead">
-        共 {inCity.length} 条记录，其中尚未结束 {activeCount} 条。
-        {nextDate
-          ? `最近一场于 ${dateParts(nextDate).m} 月 ${dateParts(nextDate).d} 日（${dateParts(nextDate).weekday}）开始。`
-          : '当前没有尚未结束的记录。'}
-      </p>
-    </div>
-    <div class="cr-page-head__side">
-      <div class="cr-metrics">
-        <div class="cr-metric"><b>{inCity.length}</b><span>全部记录</span></div>
-        <div class="cr-metric"><b>{ongoing.length}</b><span>进行中</span></div>
-        <div class="cr-metric"><b>{upcoming.length}</b><span>即将开始</span></div>
-        <div class="cr-metric"><b>{past.length}</b><span>已结束</span></div>
+  <header class="cr-head">
+    <div class="dndl-container">
+      <div class="cr-head__bar">
+        <a class="dndl-btn dndl-btn--ghost dndl-btn--sm" href="/cities/">
+          <svg aria-hidden="true" focusable="false"><use href="/vendor/dndl4/assets/icons.svg#i-chevron-left"></use></svg>
+          返回城市索引
+        </a>
+      </div>
+      <div class="cr-head__inner">
+        <div>
+          <span class="dndl-kicker">城市活动</span>
+          <h1 class="cr-head__title">{name}</h1>
+          <p class="cr-head__lead">
+            共 {inCity.length} 条记录，其中尚未结束 {activeCount} 条。
+            {nextParts
+              ? <> 最近一场于 {nextParts.m} 月 {nextParts.d} 日（{nextParts.weekday}）开始。</>
+              : ' 当前没有尚未结束的记录。'}
+          </p>
+        </div>
+        <dl class="cr-head__facts">
+          <div class="cr-fact">
+            <dt class="cr-fact__l">全部记录</dt>
+            <dd class="cr-fact__v">{inCity.length}</dd>
+          </div>
+          <div class="cr-fact">
+            <dt class="cr-fact__l">进行中</dt>
+            <dd class="cr-fact__v">{ongoing.length}</dd>
+          </div>
+          <div class="cr-fact">
+            <dt class="cr-fact__l">即将开始</dt>
+            <dd class="cr-fact__v">{upcoming.length}</dd>
+          </div>
+          <div class="cr-fact">
+            <dt class="cr-fact__l">已结束</dt>
+            <dd class="cr-fact__v">{past.length}</dd>
+          </div>
+        </dl>
       </div>
     </div>
   </header>
 
-  <p class="cr-note">
-    城市名来自抓取文本，可能包含方言或行政区划写法差异。没有可靠城市字段的记录不会强行归入这里。
-  </p>
+  <div class="dndl-container cr-page">
+    <p class="cr-note">
+      城市名来自抓取文本，可能包含方言或行政区划写法差异。没有可靠城市字段的记录不会强行归入这里。
+    </p>
 
-  {withIndex.map((section) => (
-    <section class="cr-sec" data-phase-section={section.key} aria-labelledby={`c-${section.key}`}>
-      <header class="cr-sec__head">
-        <div>
-          <h2 id={`c-${section.key}`}>{section.label}</h2>
-          <p class="cr-section__aside">{section.note}</p>
+    <div class="cr-results">
+      <section class="cr-sec" aria-labelledby="city-ongoing">
+        <div class="cr-sec__head">
+          <div>
+            <span class="dndl-kicker">进行中</span>
+            <h2 id="city-ongoing">在 {name} 进行中</h2>
+            <p class="cr-section__aside">展期覆盖今天</p>
+          </div>
+          <span class="cr-sec__count" aria-hidden="true">{ongoing.length}</span>
         </div>
-        <span class="cr-sec__count">{section.items.length}</span>
-      </header>
-      {section.buckets.length === 0 && (
-        <p class="cr-note">当前快照中没有处于此阶段的 {name} 记录。</p>
+        {ongoingMonths.length > 0 ? ongoingMonths.map((m) => (
+          <div class="cr-month" data-month={m.key}>
+            <h3 class="cr-month__head"><span>{m.label}</span><span>{m.count} 条</span></h3>
+            <EventRows groups={m.groups} />
+          </div>
+        )) : (
+          <p class="cr-section__aside">当前快照中没有在 {name} 进行中的记录。</p>
+        )}
+      </section>
+
+      <section class="cr-sec" aria-labelledby="city-upcoming">
+        <div class="cr-sec__head">
+          <div>
+            <span class="dndl-kicker">即将开始</span>
+            <h2 id="city-upcoming">{name} 即将开始</h2>
+            <p class="cr-section__aside">开始日期在今天之后</p>
+          </div>
+          <span class="cr-sec__count" aria-hidden="true">{upcoming.length}</span>
+        </div>
+        {upcomingMonths.length > 0 ? upcomingMonths.map((m) => (
+          <div class="cr-month" data-month={m.key}>
+            <h3 class="cr-month__head"><span>{m.label}</span><span>{m.count} 条</span></h3>
+            <EventRows groups={m.groups} />
+          </div>
+        )) : (
+          <p class="cr-section__aside">当前快照中没有即将在 {name} 开始的记录。</p>
+        )}
+      </section>
+
+      <section class="cr-sec" aria-labelledby="city-past">
+        <div class="cr-sec__head">
+          <div>
+            <span class="dndl-kicker">已结束</span>
+            <h2 id="city-past">已结束</h2>
+            <p class="cr-section__aside">保留用于回顾</p>
+          </div>
+          <span class="cr-sec__count" aria-hidden="true">{past.length}</span>
+        </div>
+        <details class="cr-archive">
+          <summary class="cr-archive__sum">
+            <span class="cr-archive__kicker">归档</span>
+            <span class="cr-archive__title">展开已结束的 {past.length} 条记录</span>
+            <span class="cr-archive__count">{past.length}</span>
+            <span class="cr-archive__action">展开</span>
+          </summary>
+          <div class="cr-archive__body">
+            {pastMonths.length > 0 ? pastMonths.map((m) => (
+              <div class="cr-month" data-month={m.key}>
+                <h3 class="cr-month__head"><span>{m.label}</span><span>{m.count} 条</span></h3>
+                <EventRows groups={m.groups} />
+              </div>
+            )) : <p class="cr-section__aside">当前快照没有已结束的 {name} 记录。</p>}
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <p class="cr-note">
+      {nextDate && nextParts ? (
+        <>
+          下一场：<a href={`/events/?city=${encodeURIComponent(name)}`}>{shortDate(nextDate)} {nextParts.weekday}</a>，
+          也可在活动台账中按城市筛选。
+        </>
+      ) : (
+        <>可以回到 <a href="/events/">全部活动</a> 浏览其他城市。</>
       )}
-      {section.buckets.map((bucket) => (
-        <div class="cr-month">
-          <div class="cr-month__head">
-            <span>{bucket.label}</span>
-            <span data-month-count>{bucket.count} 条记录</span>
-          </div>
-          <EventRows groups={bucket.groups} startIndex={section.start} />
-        </div>
-      ))}
-    </section>
-  ))}
-
-  {past.length > 0 && (
-    <section class="cr-sec" aria-labelledby="c-past">
-      <header class="cr-sec__head">
-        <div>
-          <h2 id="c-past">已结束</h2>
-          <p class="cr-section__aside">保留用于回顾</p>
-        </div>
-        <span class="cr-sec__count">{past.length}</span>
-      </header>
-      <details class="cr-archive">
-        <summary class="cr-archive__sum">展开已结束的 {past.length} 条记录</summary>
-        {pastBuckets.map((bucket) => (
-          <div class="cr-month">
-            <div class="cr-month__head">
-              <span>{bucket.label}</span>
-              <span>{bucket.count} 条记录</span>
-            </div>
-            <EventRows groups={bucket.groups} startIndex={pastStart} />
-          </div>
-        ))}
-      </details>
-    </section>
-  )}
-
-  <p class="cr-note">
-    {nextDate
-      ? <>下一场：<a href={`/events/?city=${encodeURIComponent(name)}`}>{shortDate(nextDate)} {dateParts(nextDate).weekday} →</a></>
-      : <>可以回到 <a href="/events/">全部活动</a> 浏览其他城市。</>}
-  </p>
+    </p>
+  </div>
 </BaseLayout>

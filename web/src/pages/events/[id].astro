@@ -1,12 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
-  type EventItem,
-  categoryEn,
+  categoryColor,
   categorySlug,
   cityLabel,
   dateParts,
-  eventPath,
   fullDate,
   phaseNote,
   phaseOf,
@@ -14,11 +12,11 @@ import {
   rangeLabel,
   records,
   reliabilityOf,
-  shortDate,
   snapshotTimes,
   sourceLabel,
   titleParts,
   venueLabel,
+  type EventItem,
 } from '../../lib/events';
 
 export function getStaticPaths() {
@@ -30,121 +28,198 @@ interface Props {
 }
 
 const { event } = Astro.props;
-const { headline, excerpt, full } = titleParts(event);
-const parts = dateParts(event.startDate);
 const phase = phaseOf(event);
 const phaseName = { ongoing: '进行中', upcoming: '即将开始', past: '已结束' }[phase];
-const reliability = reliabilityOf(event);
+const parts = dateParts(event.startDate);
+const { headline, excerpt, full } = titleParts(event);
+const rel = reliabilityOf(event);
+const stamp = snapshotTimes(event.scrapedAt);
 const venue = venueLabel(event);
 const price = priceLabel(event);
-const stamp = snapshotTimes(event.scrapedAt);
+const source = sourceLabel(event.sourceName);
 const related = records
-  .filter((e) => e.id !== event.id && e.category === event.category && phaseOf(e) !== 'past')
-  .sort((a, b) => a.startDate.localeCompare(b.startDate))
+  .filter((e) => e.category === event.category && e.id !== event.id && phaseOf(e) !== 'past')
+  .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id))
   .slice(0, 3);
+const ICON = '/vendor/dndl4/assets/icons.svg';
 ---
 
-<BaseLayout title={`${headline} — ComiRadar`} active="events" crumb="记录详情">
-  <p class="cr-detail-back"><a class="d3-btn d3-btn--ghost d3-btn--sm" href="/events/">← 返回活动台账</a></p>
-
-  <header class="cr-detail-head">
-    <div>
-      <p class="d3-kicker">{categoryEn(event.category)} / {phaseName}</p>
-      <h1 class="cr-detail-head__title">{headline}</h1>
-      {excerpt && <p class="cr-detail-head__lead">{excerpt}</p>}
-      <p class="cr-detail-meta">
-        <span class="d3-chip d3-chip--sm">{event.category}</span>
-        <span class="d3-chip d3-chip--sm">{cityLabel(event)}</span>
-        <span class="d3-chip d3-chip--sm">{sourceLabel(event.sourceName)} · {reliability.label}</span>
-        <span class="d3-chip d3-chip--sm">{event.status}</span>
-      </p>
+<BaseLayout
+  title={`${headline} · ComiRadar`}
+  description={excerpt || full}
+  active="events"
+>
+  <header class="cr-head">
+    <div class="dndl-container">
+      <div class="cr-head__bar">
+        <a class="dndl-btn dndl-btn--ghost dndl-btn--sm" href="/events/">
+          <svg aria-hidden="true" focusable="false"><use href={`${ICON}#i-chevron-left`}></use></svg>
+          返回活动台账
+        </a>
+      </div>
+      <div class="cr-head__inner">
+        <div>
+          <span class="dndl-kicker">
+            <span class="cr-event__tone" style={`--cr-cat: ${categoryColor(event.category)}`} aria-hidden="true"></span>
+            {event.category} · {phaseName}
+          </span>
+          <h1 class="cr-head__title cr-head__title--doc">{headline}</h1>
+          {(excerpt || full) && <p class="cr-head__lead">{excerpt || full}</p>}
+          <p class="cr-actions">
+            <span class="dndl-tag">{event.category}</span>
+            <span class="dndl-tag">{cityLabel(event)}</span>
+            <span class="dndl-tag">{source} · {rel.label}</span>
+            <span class="dndl-tag">{event.status}</span>
+          </p>
+        </div>
+        <div class="cr-detail-date">
+          <span class="cr-detail-date__label">日期</span>
+          <b>{parts.d}</b>
+          <span>{parts.m} 月 · {parts.weekday}</span>
+          <span>{phaseNote(event)}</span>
+        </div>
+      </div>
     </div>
-    <aside class="cr-detail-date">
-      <span class="d3-kicker">DATE / 日期</span>
-      <b>{parts.d}</b>
-      <span>{parts.m} 月 · {parts.weekday}</span>
-      <span>{phaseNote(event)}</span>
-    </aside>
   </header>
 
-  <div class="cr-detail">
-    <article>
-      <section class="cr-detail__block" aria-labelledby="facts-title">
-        <p class="d3-kicker">FACTS / 01</p>
-        <h2 id="facts-title">记录事实</h2>
-        <dl class="cr-detail__facts">
-          <div><dt>活动日期</dt><dd>{rangeLabel(event)}</dd></div>
-          <div><dt>阶段</dt><dd>{phaseNote(event)}</dd></div>
-          <div><dt>城市</dt><dd>{cityLabel(event)}</dd></div>
-          <div><dt>场地</dt><dd>{venue ?? (event.sourceType === 'ticketing' ? '未提供' : '社交来源不展示场地碎片')}</dd></div>
-          <div><dt>票价</dt><dd>{price ?? '未提供'}</dd></div>
-          <div><dt>状态</dt><dd>{event.status}</dd></div>
-          <div><dt>来源</dt><dd>{sourceLabel(event.sourceName)} · {reliability.label}</dd></div>
-          <div><dt>置信度</dt><dd>{Math.round(event.confidence * 100)}%</dd></div>
-          <div><dt>抓取时间</dt><dd>{stamp ? <>{stamp.cst}<br /><code class="cr-code">{stamp.utc}</code></> : '未提供'}</dd></div>
-          <div><dt>记录 ID</dt><dd><code class="cr-code">{event.id}</code></dd></div>
+  <div class="dndl-container cr-detail-wrap">
+    <div class="cr-detail">
+      <article>
+        <section class="cr-detail__block" aria-labelledby="facts-title">
+          <span class="dndl-kicker">记录事实</span>
+          <h2 id="facts-title">记录事实</h2>
+          <dl class="cr-facts cr-facts--2">
+            <div>
+              <dt>活动日期</dt>
+              <dd>{rangeLabel(event)}</dd>
+            </div>
+            <div>
+              <dt>阶段</dt>
+              <dd>{phaseNote(event)}</dd>
+            </div>
+            <div>
+              <dt>城市</dt>
+              <dd>{cityLabel(event)}</dd>
+            </div>
+            <div>
+              <dt>场地</dt>
+              <dd>{venue ?? (event.sourceType === 'ticketing' ? '未提供' : '社交来源不展示场地碎片')}</dd>
+            </div>
+            <div>
+              <dt>票价</dt>
+              <dd>{price ?? '未提供'}</dd>
+            </div>
+            <div>
+              <dt>状态</dt>
+              <dd>{event.status}</dd>
+            </div>
+            <div>
+              <dt>来源</dt>
+              <dd>{source} · {rel.label}</dd>
+            </div>
+            <div>
+              <dt>置信度</dt>
+              <dd>{Math.round(event.confidence * 100)}%</dd>
+            </div>
+            <div>
+              <dt>抓取时间</dt>
+              <dd>{stamp ? <>{stamp.cst}<br /><code class="cr-code">{stamp.utc}</code></> : '未提供'}</dd>
+            </div>
+            <div class="cr-fact--wide">
+              <dt>记录 ID</dt>
+              <dd><code class="cr-code">{event.id}</code></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="cr-detail__block" aria-labelledby="source-title">
+          <span class="dndl-kicker">来源</span>
+          <h2 id="source-title">来源与原文</h2>
+          <p>{rel.note}</p>
+          <blockquote class="cr-event__original">
+            <p class="cr-event__original-label">记录原文 / 已折叠空白</p>
+            <p>{full}</p>
+          </blockquote>
+          <p class="cr-note">
+            这条记录是抓取结果的静态快照；页面不请求实时余票、不补造缺失字段。
+            社交来源的动态可能随后被删除或修改，以主办方与原始平台为准。
+          </p>
+        </section>
+
+        <section class="cr-detail__block" aria-labelledby="next-title">
+          <span class="dndl-kicker">下一步</span>
+          <h2 id="next-title">下一步</h2>
+          <div class="cr-actions">
+            {event.ticketUrl ? (
+              <a class="dndl-btn dndl-btn--primary" href={event.ticketUrl} target="_blank" rel="noopener noreferrer">
+                前往票务平台
+                <svg aria-hidden="true" focusable="false"><use href={`${ICON}#i-external`}></use></svg>
+              </a>
+            ) : (
+              <p class="cr-event__social">该记录没有可靠购票链接。请按来源平台或主办方公开信息核对场次。</p>
+            )}
+            <a class="dndl-btn dndl-btn--outline" href="/events/">
+              回到全部活动
+              <svg aria-hidden="true" focusable="false"><use href={`${ICON}#i-arrow-right`}></use></svg>
+            </a>
+          </div>
+        </section>
+      </article>
+
+      <aside class="cr-detail__side" aria-label="记录元数据">
+        <span class="cr-kicker">记录 ID</span>
+        <code class="cr-code">{event.id}</code>
+        <dl class="cr-facts">
+          <div>
+            <dt>分类</dt>
+            <dd>{event.category}</dd>
+          </div>
+          <div>
+            <dt>开始</dt>
+            <dd>{fullDate(event.startDate)}</dd>
+          </div>
+          <div>
+            <dt>结束</dt>
+            <dd>{event.endDate ? fullDate(event.endDate) : '未提供'}</dd>
+          </div>
+          <div>
+            <dt>抓取来源</dt>
+            <dd>{source}</dd>
+          </div>
+          <div>
+            <dt>规范化 ID</dt>
+            <dd><code class="cr-code">{event.canonicalId ?? '未提供'}</code></dd>
+          </div>
         </dl>
-      </section>
-
-      <section class="cr-detail__block" aria-labelledby="source-text-title">
-        <p class="d3-kicker">SOURCE / 02</p>
-        <h2 id="source-text-title">来源与原文</h2>
-        <p class="cr-event__source">{reliability.note}</p>
-        <blockquote class="cr-event__original">
-          <p class="cr-event__original-label">记录原文 / 已折叠空白</p>
-          <p>{full}</p>
-        </blockquote>
-        <p class="cr-note">
-          这条记录是抓取结果的静态快照；页面不请求实时余票、不补造缺失字段。
-          社交来源的动态可能随后被删除或修改，以主办方与原始平台为准。
-        </p>
-      </section>
-
-      <section class="cr-detail__block" aria-labelledby="actions-title">
-        <p class="d3-kicker">NEXT / 03</p>
-        <h2 id="actions-title">下一步</h2>
-        <div class="cr-event__actions">
-          {event.ticketUrl ? (
-            <a class="d3-btn d3-btn--primary" href={event.ticketUrl} target="_blank" rel="noopener noreferrer">前往票务平台 ↗</a>
-          ) : (
-            <p class="cr-event__social">该记录没有可靠购票链接。请按来源平台或主办方公开信息核对场次。</p>
-          )}
-          <a class="d3-btn d3-btn--outline" href="/events/">回到全部活动</a>
-        </div>
-      </section>
-    </article>
-
-    <aside class="cr-detail__side">
-      <p class="d3-kicker">RECORD / ID</p>
-      <code class="cr-code">{event.id}</code>
-      <dl class="cr-detail__facts">
-        <div><dt>分类</dt><dd>{event.category}</dd></div>
-        <div><dt>开始</dt><dd>{fullDate(event.startDate)}</dd></div>
-        <div><dt>结束</dt><dd>{event.endDate ? fullDate(event.endDate) : '未提供'}</dd></div>
-        <div><dt>抓取来源</dt><dd>{sourceLabel(event.sourceName)}</dd></div>
-        <div><dt>规范化 ID</dt><dd>{event.canonicalId ?? '未提供'}</dd></div>
-      </dl>
-    </aside>
+      </aside>
+    </div>
   </div>
 
   {related.length > 0 && (
-    <section class="cr-section" aria-labelledby="related-title">
-      <header class="cr-section__head">
-        <div>
-          <p class="d3-kicker">SAME TYPE / NEARBY</p>
-          <h2 id="related-title" class="cr-section__title">同类活动</h2>
+    <div class="dndl-container">
+      <section class="cr-section" aria-labelledby="related-title">
+        <div class="cr-section__head">
+          <div>
+            <span class="dndl-kicker">同类活动</span>
+            <h2 class="cr-section__title" id="related-title">同类活动</h2>
+          </div>
+          <p class="cr-section__aside">
+            <a href={`/category/${categorySlug(event.category)}/`}>本类全部</a>
+          </p>
         </div>
-        <a class="d3-btn d3-btn--ghost d3-btn--sm" href={`/category/${categorySlug(event.category)}/`}>本类全部 →</a>
-      </header>
-      <div class="cr-next">
-        {related.map((e) => (
-          <a href={eventPath(e.id)}>
-            <span>{shortDate(e.startDate)}</span>
-            <b>{titleParts(e).headline}</b>
-            <span>{e.city || '城市待确认'}</span>
-          </a>
-        ))}
-      </div>
-    </section>
+        <div class="cr-next">
+          {related.map((e) => {
+            const t = titleParts(e);
+            return (
+              <a href={`/events/${encodeURIComponent(e.id)}/`}>
+                <span>{rangeLabel(e)}</span>
+                <b>{t.headline}</b>
+                <span>{cityLabel(e)}</span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    </div>
   )}
 </BaseLayout>

@@ -1,86 +1,91 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import {
-  cityBuckets,
-  dateParts,
-  phaseOf,
-  RELIABILITY_NOTE,
-  shortDate,
-  snapshot,
-} from '../../lib/events';
+import { cityBuckets, phaseOf, shortDate, snapshot, RELIABILITY_NOTE, type EventGroup } from '../../lib/events';
 
-const cities = cityBuckets().map((city) => {
-  const active = city.groups.filter((g) => phaseOf(g.rep) !== 'past');
-  const next = active.map((g) => g.rep).sort((a, b) => a.startDate.localeCompare(b.startDate))[0] ?? null;
-  return { ...city, activeCount: active.length, next };
+const buckets = cityBuckets();
+const cities = buckets.map((c) => {
+  const active = c.groups.filter((g) => phaseOf(g.rep) !== 'past');
+  const next = active.length > 0
+    ? active.map((g) => g.rep.startDate).sort()[0]
+    : null;
+  return { ...c, activeCount: active.length, next };
 });
-
-const maxCount = Math.max(1, ...cities.map((city) => city.count));
-const activeCities = cities.filter((city) => city.activeCount > 0).length;
+const maxCount = Math.max(...cities.map((c) => c.count), 1);
+const activeCities = cities.filter((c) => c.activeCount > 0).length;
 const unparsed = snapshot.total - snapshot.withCity;
 ---
 
 <BaseLayout
-  title="按城市浏览 — ComiRadar 漫展雷达"
-  description="按城市查看全国漫展、同人展与 ACG 演出的记录分布与最近一场的时间。"
+  title="按城市浏览 · ComiRadar"
+  description="ComiRadar 城市索引：按城市查看漫展、同人展与演出的记录数与最近一场，城市名来自抓取文本，识别不到的不猜。"
   active="cities"
-  crumb="城市"
 >
-  <header class="cr-page-head">
-    <div>
-      <p class="d3-kicker">CITIES / INDEX</p>
-      <h1 class="cr-page-head__title">按城市浏览</h1>
-      <p class="cr-page-head__lead">
-        城市名来自抓取文本，方言写法与行政区划可能不完全统一。
-        只有能从公开文本中识别出城市的记录才会进入索引；识别不到的城市不猜。
-      </p>
-    </div>
-    <div class="cr-page-head__side">
-      <div class="cr-metrics">
-        <div class="cr-metric"><b>{cities.length}</b><span>可识别城市</span></div>
-        <div class="cr-metric"><b>{snapshot.withCity}</b><span>已解析记录</span></div>
-        <div class="cr-metric"><b>{unparsed}</b><span>城市待确认</span></div>
-        <div class="cr-metric"><b>{activeCities}</b><span>有未结束活动</span></div>
+  <header class="cr-head">
+    <div class="dndl-container">
+      <div class="cr-head__inner">
+        <div>
+          <span class="dndl-kicker">城市索引</span>
+          <h1 class="cr-head__title">按城市浏览</h1>
+          <p class="cr-head__lead">
+            城市名来自抓取文本，方言写法与行政区划可能不完全统一。只有能从公开文本中识别出城市的记录才会进入索引；识别不到的城市不猜。
+          </p>
+        </div>
+        <dl class="cr-head__facts">
+          <div class="cr-fact">
+            <dt class="cr-fact__l">可识别城市</dt>
+            <dd class="cr-fact__v">{cities.length}</dd>
+          </div>
+          <div class="cr-fact">
+            <dt class="cr-fact__l">已解析记录</dt>
+            <dd class="cr-fact__v">{snapshot.withCity}</dd>
+          </div>
+          <div class="cr-fact">
+            <dt class="cr-fact__l">城市待确认</dt>
+            <dd class="cr-fact__v">{unparsed}</dd>
+          </div>
+          <div class="cr-fact">
+            <dt class="cr-fact__l">有未结束活动</dt>
+            <dd class="cr-fact__v">{activeCities}</dd>
+          </div>
+        </dl>
       </div>
     </div>
   </header>
 
-  <section class="cr-section" aria-labelledby="city-list-title">
-    <header class="cr-section__head">
-      <div>
-        <p class="d3-kicker">ORDER / RECORDS</p>
-        <h2 id="city-list-title" class="cr-section__title">城市索引</h2>
+  <div class="dndl-container cr-page">
+    <section class="cr-sec" aria-labelledby="city-index-title">
+      <div class="cr-sec__head">
+        <div>
+          <span class="dndl-kicker">城市索引</span>
+          <h2 id="city-index-title">全部城市</h2>
+          <p class="cr-section__aside">按记录数降序 · “最近一场”只统计尚未结束的活动</p>
+        </div>
+        <span class="cr-sec__count" aria-hidden="true">{cities.length}</span>
       </div>
-      <p class="cr-section__aside">按记录数降序 · “最近一场”只统计尚未结束的活动</p>
-    </header>
-
-    <div class="cr-citygrid">
-      {cities.map((city) => (
-        <a class="cr-citygrid__card" href={`/city/${city.slug}/`}>
-          <span class="cr-citygrid__name">{city.name}</span>
-          <span class="cr-citygrid__meta">
-            <span>{city.count} 条</span>
-            <span>{city.activeCount > 0 ? `${city.activeCount} 场尚未结束` : '当前没有未结束的活动'}</span>
-          </span>
-          <span class="cr-citygrid__next">
-            {city.next
-              ? <>最近 {shortDate(city.next.startDate)} {dateParts(city.next.startDate).weekday}</>
-              : <>仅保留历史记录</>}
-          </span>
-          <span class="cr-citygrid__bar" aria-hidden="true" style={`--cr-w: ${(city.count / maxCount) * 100}%`}><i></i></span>
-        </a>
-      ))}
-    </div>
-
-    {unparsed > 0 && (
-      <div class="cr-note">
-        <p class="d3-kicker">UNPARSED / {unparsed}</p>
-        <p>
-          <strong>另有 {unparsed} 条记录没有城市信息。</strong>
-          它们来自社交平台动态，正文里没有可识别的城市名，因此不会出现在城市索引中，
-          但仍完整保留在<a href="/events/">全部活动</a>里。{RELIABILITY_NOTE.unverified}
-        </p>
+      <div class="cr-citygrid">
+        {cities.map((c) => (
+          <a class="cr-citygrid__card" href={`/city/${c.slug}/`}>
+            <span class="cr-citygrid__name">{c.name}</span>
+            <span class="cr-citygrid__meta">
+              <span>{c.count} 条</span>
+              <span>{c.activeCount > 0 ? `${c.activeCount} 场尚未结束` : '当前没有未结束的活动'}</span>
+            </span>
+            <span class="cr-citygrid__next">
+              {c.next ? `最近 ${shortDate(c.next)}` : '仅保留历史记录'}
+            </span>
+            <span class="cr-citygrid__bar" aria-hidden="true" style={`--cr-w: ${Math.round((c.count / maxCount) * 100)}%`}><i></i></span>
+          </a>
+        ))}
       </div>
-    )}
-  </section>
+      {unparsed > 0 && (
+        <div class="cr-note">
+          <p><strong>另有 {unparsed} 条记录没有城市信息。</strong></p>
+          <p>
+            它们来自社交平台动态，正文里没有可识别的城市名，因此不会出现在城市索引中，但仍完整保留在
+            <a href="/events/">活动台账</a>里。{RELIABILITY_NOTE.unverified}
+          </p>
+        </div>
+      )}
+    </section>
+  </div>
 </BaseLayout>
