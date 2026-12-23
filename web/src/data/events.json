@@ -15,7 +15,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.218692"
+    "scrapedAt": "2026-12-23T08:15:02.427556"
   },
   {
     "id": "weibo_0adc1c2869d25955",
@@ -25,7 +25,7 @@
     "category": "漫展",
     "city": "成都",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -33,17 +33,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.522123"
+    "scrapedAt": "2026-12-23T08:18:26.167765"
   },
   {
-    "id": "weibo_18f801e0a992f4ec",
+    "id": "weibo_0bb5c7402a5053f8",
     "sourceType": "social",
     "sourceName": "weibo",
-    "title": "《复仇者联盟：毁灭日》的戏服正在纽约动漫展",
-    "category": "漫展",
+    "title": "动漫博主说办同人展",
+    "category": "同人展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -51,7 +51,25 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.535103"
+    "scrapedAt": "2026-12-23T08:18:26.148958"
+  },
+  {
+    "id": "weibo_1ce4f17f6efe9739",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "Android不止大型同人展",
+    "category": "同人展",
+    "city": "",
+    "venue": "",
+    "startDate": "2026-12-23",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.154786"
   },
   {
     "id": "weibo_23ec945305b53795",
@@ -61,7 +79,7 @@
     "category": "漫展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -69,7 +87,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.527676"
+    "scrapedAt": "2026-12-23T08:18:26.171898"
   },
   {
     "id": "weibo_279bd28d7b98d688",
@@ -79,7 +97,7 @@
     "category": "演唱会",
     "city": "杭州",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -87,35 +105,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.545780"
+    "scrapedAt": "2026-12-23T08:18:26.186587"
   },
   {
-    "id": "weibo_307dc90a61a3b3d3",
-    "sourceType": "social",
-    "sourceName": "weibo",
-    "title": "雫酱丶",
-    "category": "演唱会",
-    "city": "杭州",
-    "venue": "",
-    "startDate": "2026-12-22",
-    "endDate": null,
-    "priceRange": null,
-    "ticketUrl": null,
-    "imageUrl": null,
-    "status": "预告",
-    "confidence": 0.3,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.560020"
-  },
-  {
-    "id": "weibo_38ca7bee86c34cd2",
+    "id": "weibo_30a4a58e6dac5ec2",
     "sourceType": "social",
     "sourceName": "weibo",
     "title": "世界线动漫展",
     "category": "漫展",
     "city": "成都",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -123,7 +123,97 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.531937"
+    "scrapedAt": "2026-12-23T08:18:26.177325"
+  },
+  {
+    "id": "weibo_3131b714a82ab480",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "博原创视频博主Iluo幻想imei会在漫展",
+    "category": "漫展",
+    "city": "",
+    "venue": "",
+    "startDate": "2026-12-23",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.144607"
+  },
+  {
+    "id": "weibo_35e653a731ded95a",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "微博网页平台CP33同人展",
+    "category": "同人展",
+    "city": "",
+    "venue": "",
+    "startDate": "2026-12-23",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.158105"
+  },
+  {
+    "id": "weibo_36bc74f98cfbcdd3",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "1号长沙漫展",
+    "category": "漫展",
+    "city": "杭州",
+    "venue": "",
+    "startDate": "2026-12-23",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.145386"
+  },
+  {
+    "id": "weibo_36cb2b7876e05d21",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "都不白来#漫展",
+    "category": "漫展",
+    "city": "",
+    "venue": "",
+    "startDate": "2026-12-23",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.143840"
+  },
+  {
+    "id": "weibo_3a743aea7bdafe44",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "希望我别哪天在漫展",
+    "category": "漫展",
+    "city": "",
+    "venue": "",
+    "startDate": "2026-12-23",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.148136"
   },
   {
     "id": "weibo_442731af6b96433f",
@@ -133,7 +223,7 @@
     "category": "漫展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -141,7 +231,25 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.532977"
+    "scrapedAt": "2026-12-23T08:18:26.175752"
+  },
+  {
+    "id": "weibo_44b5f9f2b7cad39f",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "出了一个所有人都忽略的细节：圣地亚哥动漫展",
+    "category": "漫展",
+    "city": "",
+    "venue": "",
+    "startDate": "2026-12-23",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.180602"
   },
   {
     "id": "weibo_467c51740cc8bb64",
@@ -151,7 +259,7 @@
     "category": "漫展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -159,79 +267,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.528735"
-  },
-  {
-    "id": "weibo_47642ed8461b8de8",
-    "sourceType": "social",
-    "sourceName": "weibo",
-    "title": "三良超话Repo一下玫瑰展",
-    "category": "同人展",
-    "city": "",
-    "venue": "",
-    "startDate": "2026-12-22",
-    "endDate": null,
-    "priceRange": null,
-    "ticketUrl": null,
-    "imageUrl": null,
-    "status": "预告",
-    "confidence": 0.3,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.500507"
-  },
-  {
-    "id": "weibo_4d7abd8cc4486bb3",
-    "sourceType": "social",
-    "sourceName": "weibo",
-    "title": "𝗠𝗜𝗖𝗨𝗣（x想画很久了的小绘本！！参加同人展",
-    "category": "同人展",
-    "city": "",
-    "venue": "",
-    "startDate": "2026-12-22",
-    "endDate": null,
-    "priceRange": null,
-    "ticketUrl": null,
-    "imageUrl": null,
-    "status": "预告",
-    "confidence": 0.3,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.501625"
-  },
-  {
-    "id": "weibo_52e1c176480974f1",
-    "sourceType": "social",
-    "sourceName": "weibo",
-    "title": "-猫猫小北_",
-    "category": "演唱会",
-    "city": "宁波",
-    "venue": "",
-    "startDate": "2026-12-22",
-    "endDate": null,
-    "priceRange": null,
-    "ticketUrl": null,
-    "imageUrl": null,
-    "status": "预告",
-    "confidence": 0.3,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.559063"
-  },
-  {
-    "id": "weibo_5435ebfcd1cf695a",
-    "sourceType": "social",
-    "sourceName": "weibo",
-    "title": "1号长沙漫展",
-    "category": "漫展",
-    "city": "杭州",
-    "venue": "",
-    "startDate": "2026-12-22",
-    "endDate": null,
-    "priceRange": null,
-    "ticketUrl": null,
-    "imageUrl": null,
-    "status": "预告",
-    "confidence": 0.3,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.489886"
+    "scrapedAt": "2026-12-23T08:18:26.172656"
   },
   {
     "id": "weibo_5d0a0e78db1ebdbb",
@@ -241,7 +277,7 @@
     "category": "演唱会",
     "city": "上海",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -249,17 +285,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.558048"
+    "scrapedAt": "2026-12-23T08:18:26.195321"
   },
   {
-    "id": "weibo_68c176199903e157",
+    "id": "weibo_659c428c0ae54126",
     "sourceType": "social",
     "sourceName": "weibo",
-    "title": "然后出门就是去同人展",
+    "title": "14:00螺友一个同人展",
     "category": "同人展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -267,17 +303,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.508794"
+    "scrapedAt": "2026-12-23T08:18:26.152071"
   },
   {
-    "id": "weibo_6df4b62e381fc5ad",
+    "id": "weibo_6cfb7d8311ac10f5",
     "sourceType": "social",
     "sourceName": "weibo",
-    "title": "Expo漫展",
-    "category": "漫展",
+    "title": "那还参加个鸡毛同人展",
+    "category": "同人展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -285,7 +321,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.530871"
+    "scrapedAt": "2026-12-23T08:18:26.157290"
   },
   {
     "id": "weibo_727c5a1906736217",
@@ -295,7 +331,7 @@
     "category": "演唱会",
     "city": "石家庄",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -303,17 +339,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.518858"
+    "scrapedAt": "2026-12-23T08:18:26.165360"
   },
   {
-    "id": "weibo_7f7993d8e86fdcd3",
+    "id": "weibo_7588872ad3f63bc1",
     "sourceType": "social",
     "sourceName": "weibo",
     "title": "活动等待解锁～狐妖小红娘北京站「作者声优见面会",
     "category": "演唱会",
     "city": "北京",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -321,25 +357,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.557010"
-  },
-  {
-    "id": "weibo_7fd373414ae73ecd",
-    "sourceType": "social",
-    "sourceName": "weibo",
-    "title": "萤火虫动漫游戏嘉年华",
-    "category": "漫展",
-    "city": "广州",
-    "venue": "",
-    "startDate": "2026-12-22",
-    "endDate": null,
-    "priceRange": null,
-    "ticketUrl": null,
-    "imageUrl": null,
-    "status": "预告",
-    "confidence": 0.3,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.494834"
+    "scrapedAt": "2026-12-23T08:18:26.194556"
   },
   {
     "id": "weibo_82c3fdc1c02e646e",
@@ -349,7 +367,7 @@
     "category": "音乐会",
     "city": "北京",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -357,17 +375,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.548961"
+    "scrapedAt": "2026-12-23T08:18:26.189901"
   },
   {
-    "id": "weibo_85e72f4c0a3b9315",
+    "id": "weibo_83a39e14ae83bc36",
     "sourceType": "social",
     "sourceName": "weibo",
-    "title": "博轻享版#叶王##第33届comicup同人展",
-    "category": "同人展",
+    "title": "Expo漫展",
+    "category": "漫展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -375,7 +393,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.506492"
+    "scrapedAt": "2026-12-23T08:18:26.174189"
   },
   {
     "id": "weibo_8ff3ce346250b508",
@@ -385,7 +403,7 @@
     "category": "同人展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -393,7 +411,43 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.499450"
+    "scrapedAt": "2026-12-23T08:18:26.150518"
+  },
+  {
+    "id": "weibo_987c5574af8996fc",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "16广州月下动漫游戏嘉年华",
+    "category": "漫展",
+    "city": "上海",
+    "venue": "",
+    "startDate": "2026-12-23",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.184879"
+  },
+  {
+    "id": "weibo_9a88f7334d97c472",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "所以可以回应一下为什么同人展",
+    "category": "同人展",
+    "city": "",
+    "venue": "",
+    "startDate": "2026-12-23",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.156417"
   },
   {
     "id": "weibo_9d6b7d5f2c9a79a4",
@@ -403,7 +457,7 @@
     "category": "漫展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -411,7 +465,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.488689"
+    "scrapedAt": "2026-12-23T08:18:26.142135"
   },
   {
     "id": "weibo_a2a4d8a548eaf9d1",
@@ -421,7 +475,7 @@
     "category": "其他",
     "city": "南宁",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -429,7 +483,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.524460"
+    "scrapedAt": "2026-12-23T08:18:26.169505"
   },
   {
     "id": "weibo_a61c78a7a6e043c1",
@@ -439,7 +493,7 @@
     "category": "同人展",
     "city": "武汉",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -447,17 +501,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.498348"
+    "scrapedAt": "2026-12-23T08:18:26.149748"
   },
   {
-    "id": "weibo_b915ed68e90696cc",
+    "id": "weibo_bf4a17be825ad5dc",
     "sourceType": "social",
     "sourceName": "weibo",
-    "title": "iPhone客户端才知道长沙也有同人展",
-    "category": "同人展",
-    "city": "长沙",
+    "title": "Amethyst_project_\n          23分钟前 转赞人数超过30\n           来自 荣耀X50Amethyst_project 招募公告我们是来自武汉的男子地下偶像企划「Amethyst_project」",
+    "category": "演唱会",
+    "city": "武汉",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -465,35 +519,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.504148"
+    "scrapedAt": "2026-12-23T08:18:26.196961"
   },
   {
-    "id": "weibo_bcf6bb195f80cbd1",
-    "sourceType": "social",
-    "sourceName": "weibo",
-    "title": "大学的时候就开始接触漫展",
-    "category": "漫展",
-    "city": "",
-    "venue": "",
-    "startDate": "2026-12-22",
-    "endDate": null,
-    "priceRange": null,
-    "ticketUrl": null,
-    "imageUrl": null,
-    "status": "预告",
-    "confidence": 0.3,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.495981"
-  },
-  {
-    "id": "weibo_c2456031b426d6c5",
+    "id": "weibo_cd117cfe59981a24",
     "sourceType": "social",
     "sourceName": "weibo",
     "title": "石泉人在东莞\n          10-10 11:39\n          情感博主#内娱的神之八秒#该梗源自王橹杰在2025年TF家族新年音乐会上表演《ParaParaSakura》时，一段极具记忆点的8秒舞蹈片段，包括帽子掉落、抖动头发等细节",
     "category": "音乐会",
     "city": "东莞",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -501,7 +537,25 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.515971"
+    "scrapedAt": "2026-12-23T08:18:26.163741"
+  },
+  {
+    "id": "weibo_cd32c87bc9683c61",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "娱乐博主努力的十八cj漫展",
+    "category": "漫展",
+    "city": "",
+    "venue": "",
+    "startDate": "2026-12-23",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.143007"
   },
   {
     "id": "weibo_cf34bcff4f67deeb",
@@ -511,7 +565,7 @@
     "category": "同人展",
     "city": "重庆",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -519,35 +573,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.551084"
+    "scrapedAt": "2026-12-23T08:18:26.191463"
   },
   {
-    "id": "weibo_e0c421ed99fee619",
+    "id": "weibo_cfb6eb8fa51d092d",
     "sourceType": "social",
     "sourceName": "weibo",
-    "title": "出了一个所有人都忽略的细节：圣地亚哥动漫展",
-    "category": "漫展",
-    "city": "",
-    "venue": "",
-    "startDate": "2026-12-22",
-    "endDate": null,
-    "priceRange": null,
-    "ticketUrl": null,
-    "imageUrl": null,
-    "status": "预告",
-    "confidence": 0.3,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.539387"
-  },
-  {
-    "id": "weibo_e2685eac54285f62",
-    "sourceType": "social",
-    "sourceName": "weibo",
-    "title": "动漫博主说办同人展",
+    "title": "同人圈很神奇吧开个展",
     "category": "同人展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -555,17 +591,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.502639"
+    "scrapedAt": "2026-12-23T08:18:26.151268"
   },
   {
-    "id": "weibo_e550fcada83c432e",
+    "id": "weibo_e571be067079567a",
     "sourceType": "social",
     "sourceName": "weibo",
-    "title": "了！》片头及片尾动画原画）在接下来举办的同人展",
+    "title": "同人展",
     "category": "同人展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -573,7 +609,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.507654"
+    "scrapedAt": "2026-12-23T08:18:26.152798"
   },
   {
     "id": "weibo_f38525ec87108ab3",
@@ -583,7 +619,7 @@
     "category": "音乐会",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -591,17 +627,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.514852"
+    "scrapedAt": "2026-12-23T08:18:26.162161"
   },
   {
-    "id": "weibo_faab8a05e08c4f7a",
+    "id": "weibo_f73cbd8186e45dd2",
     "sourceType": "social",
     "sourceName": "weibo",
-    "title": "剧本找到奥妹在今年三月份芝加哥C2E2漫展",
-    "category": "漫展",
+    "title": "5G这件事最让人生气的难道不是同人展",
+    "category": "同人展",
     "city": "",
     "venue": "",
-    "startDate": "2026-12-22",
+    "startDate": "2026-12-23",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -609,7 +645,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.493699"
+    "scrapedAt": "2026-12-23T08:18:26.155583"
   },
   {
     "id": "bilibili_1008836",
@@ -627,7 +663,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.217267"
+    "scrapedAt": "2026-12-23T08:15:02.426119"
   },
   {
     "id": "bilibili_1009059",
@@ -645,7 +681,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.222882"
+    "scrapedAt": "2026-12-23T08:15:02.430820"
   },
   {
     "id": "bilibili_1009060",
@@ -663,25 +699,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.223812"
-  },
-  {
-    "id": "bilibili_1008525",
-    "sourceType": "ticketing",
-    "sourceName": "bilibili",
-    "title": "成都·VocaloXx with OTALAB 未来前夜同人演出",
-    "category": "同人展",
-    "city": "成都",
-    "venue": "",
-    "startDate": "2026-12-25",
-    "endDate": null,
-    "priceRange": "待定",
-    "ticketUrl": "https://show.bilibili.com/platform/detail.html?id=1008525",
-    "imageUrl": "https://i2.hdslb.com/bfs/openplatform/202612/Qobj2ULL1796271083_1796271083202.jpg",
-    "status": "售票中",
-    "confidence": 1.0,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.223333"
+    "scrapedAt": "2026-12-23T08:15:02.431494"
   },
   {
     "id": "bilibili_1008573",
@@ -699,14 +717,14 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.219623"
+    "scrapedAt": "2026-12-23T08:15:02.428672"
   },
   {
     "id": "bilibili_1008611",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "成都·杰思回廊冬日特辑派对",
-    "category": "其他",
+    "category": "展览",
     "city": "成都",
     "venue": "",
     "startDate": "2026-12-25",
@@ -717,7 +735,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.232269"
+    "scrapedAt": "2026-12-23T08:15:02.415190"
   },
   {
     "id": "bilibili_1008635",
@@ -735,7 +753,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.219153"
+    "scrapedAt": "2026-12-23T08:15:02.427896"
   },
   {
     "id": "bilibili_1008636",
@@ -753,7 +771,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.220076"
+    "scrapedAt": "2026-12-23T08:15:02.428231"
   },
   {
     "id": "bilibili_1008637",
@@ -771,7 +789,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.221024"
+    "scrapedAt": "2026-12-23T08:15:02.429378"
   },
   {
     "id": "bilibili_1008639",
@@ -789,7 +807,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.221498"
+    "scrapedAt": "2026-12-23T08:15:02.429731"
   },
   {
     "id": "bilibili_1008641",
@@ -807,14 +825,14 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.218214"
+    "scrapedAt": "2026-12-23T08:15:02.427210"
   },
   {
     "id": "bilibili_1008657",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "昆明·K Link雪境回响漫集·庆典",
-    "category": "其他",
+    "category": "展览",
     "city": "昆明",
     "venue": "",
     "startDate": "2026-12-25",
@@ -825,7 +843,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.230880"
+    "scrapedAt": "2026-12-23T08:15:02.414089"
   },
   {
     "id": "weibo_140a153025baf01c",
@@ -843,32 +861,14 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.511263"
-  },
-  {
-    "id": "bilibili_1008463",
-    "sourceType": "ticketing",
-    "sourceName": "bilibili",
-    "title": "内江·甜城纪元x电竞动漫嘉年华",
-    "category": "漫展",
-    "city": "内江",
-    "venue": "",
-    "startDate": "2026-12-26",
-    "endDate": "2026-12-27",
-    "priceRange": "待定",
-    "ticketUrl": "https://show.bilibili.com/platform/detail.html?id=1008463",
-    "imageUrl": "https://i0.hdslb.com/bfs/openplatform/202611/lWMpJcAF1796023682_1796023682993.png",
-    "status": "售票中",
-    "confidence": 1.0,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.226669"
+    "scrapedAt": "2026-12-23T08:18:26.158968"
   },
   {
     "id": "bilibili_1008615",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "阿克苏·零渡No.10动漫展",
-    "category": "漫展",
+    "category": "展览",
     "city": "阿克苏地区",
     "venue": "",
     "startDate": "2026-12-26",
@@ -879,7 +879,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.229946"
+    "scrapedAt": "2026-12-23T08:15:02.413356"
   },
   {
     "id": "bilibili_1008758",
@@ -897,14 +897,14 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.225238"
+    "scrapedAt": "2026-12-23T08:15:02.432230"
   },
   {
     "id": "bilibili_1008766",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "重庆·LoveLive! μ's 同人ONLY",
-    "category": "同人展",
+    "category": "展览",
     "city": "重庆",
     "venue": "",
     "startDate": "2026-12-26",
@@ -915,14 +915,14 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.232741"
+    "scrapedAt": "2026-12-23T08:15:02.415552"
   },
   {
     "id": "bilibili_1008795",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "北京·方糖回响冬季茶话会·少女前线主题咖啡厅同人ONLY",
-    "category": "同人展",
+    "category": "展览",
     "city": "北京",
     "venue": "",
     "startDate": "2026-12-26",
@@ -933,14 +933,14 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.229019"
+    "scrapedAt": "2026-12-23T08:15:02.412664"
   },
   {
     "id": "bilibili_1008864",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "天津·「好猫的袜里会有合成的歌谣」虚拟歌姬同人Only派对 by 猫斯拉呈现",
-    "category": "同人展",
+    "category": "展览",
     "city": "天津",
     "venue": "",
     "startDate": "2026-12-26",
@@ -951,64 +951,10 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.231818"
+    "scrapedAt": "2026-12-23T08:15:02.414817"
   },
   {
-    "id": "bilibili_1008937",
-    "sourceType": "ticketing",
-    "sourceName": "bilibili",
-    "title": "长春·主题限定展",
-    "category": "其他",
-    "city": "长春",
-    "venue": "",
-    "startDate": "2026-12-26",
-    "endDate": null,
-    "priceRange": "待定",
-    "ticketUrl": "https://show.bilibili.com/platform/detail.html?id=1008937",
-    "imageUrl": "https://i1.hdslb.com/bfs/openplatform/202612/bkdR9sPt1797250676_1797250676300.jpg",
-    "status": "售票中",
-    "confidence": 1.0,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.226200"
-  },
-  {
-    "id": "bilibili_1009046",
-    "sourceType": "ticketing",
-    "sourceName": "bilibili",
-    "title": "无锡·冰雪星梦季国漫游戏嘉年华暨八佰伴滑冰场",
-    "category": "漫展",
-    "city": "无锡",
-    "venue": "",
-    "startDate": "2026-12-26",
-    "endDate": null,
-    "priceRange": "待定",
-    "ticketUrl": "https://show.bilibili.com/platform/detail.html?id=1009046",
-    "imageUrl": "https://i1.hdslb.com/bfs/openplatform/202612/Qtm3vERV1797400971_1797400971838.png",
-    "status": "售票中",
-    "confidence": 1.0,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.229492"
-  },
-  {
-    "id": "bilibili_1009132",
-    "sourceType": "ticketing",
-    "sourceName": "bilibili",
-    "title": "武汉·女仆咖啡施法体验馆3.0",
-    "category": "展览",
-    "city": "武汉",
-    "venue": "",
-    "startDate": "2026-12-26",
-    "endDate": null,
-    "priceRange": "待定",
-    "ticketUrl": "https://show.bilibili.com/platform/detail.html?id=1009132",
-    "imageUrl": "https://i0.hdslb.com/bfs/openplatform/202612/h3X2K0PU1797585141_1797585141655.jpg",
-    "status": "售票中",
-    "confidence": 1.0,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.217755"
-  },
-  {
-    "id": "weibo_5a9e8998387f6da2",
+    "id": "weibo_e6ac0ec57ad23333",
     "sourceType": "social",
     "sourceName": "weibo",
     "title": "cp33漫展",
@@ -1023,32 +969,14 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.490990"
-  },
-  {
-    "id": "weibo_9546aa0745dbca5d",
-    "sourceType": "social",
-    "sourceName": "weibo",
-    "title": "微博网页平台魔都生活馆发起CP33综合同人展",
-    "category": "同人展",
-    "city": "上海",
-    "venue": "日至27日在国家会展中心（上海）",
-    "startDate": "2026-12-26",
-    "endDate": null,
-    "priceRange": null,
-    "ticketUrl": null,
-    "imageUrl": null,
-    "status": "预告",
-    "confidence": 0.3,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.509973"
+    "scrapedAt": "2026-12-23T08:18:26.146160"
   },
   {
     "id": "bilibili_1008842",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "上海·鬼灭之刃同人only6.0-晚会",
-    "category": "同人展",
+    "category": "展览",
     "city": "上海",
     "venue": "",
     "startDate": "2026-12-27",
@@ -1059,7 +987,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.235511"
+    "scrapedAt": "2026-12-23T08:15:02.417709"
   },
   {
     "id": "weibo_4f8aa655ab4abfe3",
@@ -1077,32 +1005,14 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.523316"
-  },
-  {
-    "id": "weibo_b38ffef6470fb2e7",
-    "sourceType": "social",
-    "sourceName": "weibo",
-    "title": "雳布袋戏官方微博#那些年霹雳陪你逛过的漫展",
-    "category": "漫展",
-    "city": "上海",
-    "venue": "",
-    "startDate": "2026-12-27",
-    "endDate": null,
-    "priceRange": null,
-    "ticketUrl": null,
-    "imageUrl": null,
-    "status": "预告",
-    "confidence": 0.3,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.492063"
+    "scrapedAt": "2026-12-23T08:18:26.168635"
   },
   {
     "id": "bilibili_1008628",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "上海·2027跨年ShowUs国风动漫游戏嘉年华",
-    "category": "漫展",
+    "category": "展览",
     "city": "上海",
     "venue": "",
     "startDate": "2026-12-31",
@@ -1113,32 +1023,50 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.233659"
+    "scrapedAt": "2026-12-23T08:15:02.416984"
   },
   {
-    "id": "bilibili_1008489",
+    "id": "bilibili_1008957",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
-    "title": "上海·明日方舟x终末地同人ONLY-东逝水",
-    "category": "同人展",
-    "city": "上海",
+    "title": "天津·原神跨年同人ONLY",
+    "category": "展览",
+    "city": "天津",
     "venue": "",
-    "startDate": "2027-01-01",
+    "startDate": "2026-12-31",
     "endDate": null,
     "priceRange": "待定",
-    "ticketUrl": "https://show.bilibili.com/platform/detail.html?id=1008489",
-    "imageUrl": "https://i2.hdslb.com/bfs/openplatform/202612/YuIgbHw91796159367_1796159367054.png",
+    "ticketUrl": "https://show.bilibili.com/platform/detail.html?id=1008957",
+    "imageUrl": "https://i1.hdslb.com/bfs/openplatform/202612/LC5GGZnI1797230518_1797230518071.jpg",
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.224740"
+    "scrapedAt": "2026-12-23T08:15:02.418448"
+  },
+  {
+    "id": "bilibili_1009222",
+    "sourceType": "ticketing",
+    "sourceName": "bilibili",
+    "title": "上海·19叁III尚音嘉年华[1933]",
+    "category": "漫展",
+    "city": "上海",
+    "venue": "",
+    "startDate": "2026-12-31",
+    "endDate": "2027-01-01",
+    "priceRange": "待定",
+    "ticketUrl": "https://show.bilibili.com/platform/detail.html?id=1009222",
+    "imageUrl": "https://i0.hdslb.com/bfs/openplatform/202612/ZTOkxDHz1797845032_1797845032395.jpg",
+    "status": "售票中",
+    "confidence": 1.0,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:15:02.426493"
   },
   {
     "id": "bilibili_1008506",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "临汾·JM动漫嘉年华4.0",
-    "category": "漫展",
+    "category": "展览",
     "city": "临汾",
     "venue": "",
     "startDate": "2027-01-01",
@@ -1149,14 +1077,32 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.234580"
+    "scrapedAt": "2026-12-23T08:15:02.417342"
+  },
+  {
+    "id": "bilibili_1008523",
+    "sourceType": "ticketing",
+    "sourceName": "bilibili",
+    "title": "宝鸡·第41届超S动漫展",
+    "category": "展览",
+    "city": "宝鸡",
+    "venue": "",
+    "startDate": "2027-01-01",
+    "endDate": null,
+    "priceRange": "待定",
+    "ticketUrl": "https://show.bilibili.com/platform/detail.html?id=1008523",
+    "imageUrl": "https://i0.hdslb.com/bfs/openplatform/202612/3UIjiIAJ1796272084_1796272084603.png",
+    "status": "售票中",
+    "confidence": 1.0,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:15:02.418052"
   },
   {
     "id": "bilibili_1008554",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "十堰·炎煌华夏动漫游戏元旦NewDay漫展",
-    "category": "漫展",
+    "category": "展览",
     "city": "十堰",
     "venue": "",
     "startDate": "2027-01-01",
@@ -1167,7 +1113,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.231334"
+    "scrapedAt": "2026-12-23T08:15:02.414428"
   },
   {
     "id": "bilibili_1008603",
@@ -1185,7 +1131,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.221945"
+    "scrapedAt": "2026-12-23T08:15:02.430455"
   },
   {
     "id": "bilibili_1008707",
@@ -1203,7 +1149,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.220551"
+    "scrapedAt": "2026-12-23T08:15:02.429034"
   },
   {
     "id": "bilibili_1008740",
@@ -1221,7 +1167,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.227610"
+    "scrapedAt": "2026-12-23T08:15:02.425780"
   },
   {
     "id": "bilibili_1008899",
@@ -1239,14 +1185,14 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.222415"
+    "scrapedAt": "2026-12-23T08:15:02.430096"
   },
   {
     "id": "bilibili_1008920",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "南昌·Eventide Club·动漫嘉年华",
-    "category": "漫展",
+    "category": "展览",
     "city": "南昌",
     "venue": "",
     "startDate": "2027-01-01",
@@ -1257,7 +1203,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.228565"
+    "scrapedAt": "2026-12-23T08:15:02.411953"
   },
   {
     "id": "bilibili_1008965",
@@ -1275,7 +1221,25 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.224269"
+    "scrapedAt": "2026-12-23T08:15:02.431875"
+  },
+  {
+    "id": "weibo_11f91ccabdf03991",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "雳布袋戏官方微博#那些年霹雳陪你逛过的漫展",
+    "category": "漫展",
+    "city": "长沙",
+    "venue": "动地址：长沙红星会展中心活动时间",
+    "startDate": "2027-01-01",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.174981"
   },
   {
     "id": "weibo_e06b75e8775e55e9",
@@ -1293,7 +1257,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.534038"
+    "scrapedAt": "2026-12-23T08:18:26.176552"
   },
   {
     "id": "weibo_e0f00cd9d7597b9b",
@@ -1311,25 +1275,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.536167"
-  },
-  {
-    "id": "bilibili_1008469",
-    "sourceType": "ticketing",
-    "sourceName": "bilibili",
-    "title": "厦门·BangDream同人Only2.1",
-    "category": "同人展",
-    "city": "厦门",
-    "venue": "",
-    "startDate": "2027-01-02",
-    "endDate": null,
-    "priceRange": "待定",
-    "ticketUrl": "https://show.bilibili.com/platform/detail.html?id=1008469",
-    "imageUrl": "https://i2.hdslb.com/bfs/openplatform/202611/FIz0XUcs1796045667_1796045667143.png",
-    "status": "售票中",
-    "confidence": 1.0,
-    "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.227130"
+    "scrapedAt": "2026-12-23T08:18:26.178957"
   },
   {
     "id": "bilibili_1008558",
@@ -1347,14 +1293,14 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.225740"
+    "scrapedAt": "2026-12-23T08:15:02.432585"
   },
   {
     "id": "bilibili_1008661",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "南宁·蔚蓝档案同人ONLY6「晚时回家」·夜场",
-    "category": "同人展",
+    "category": "展览",
     "city": "南宁",
     "venue": "",
     "startDate": "2027-01-02",
@@ -1365,14 +1311,14 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.235038"
+    "scrapedAt": "2026-12-23T08:15:02.416595"
   },
   {
     "id": "bilibili_1008688",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "漯河·万事屋二次元面基嘉年华",
-    "category": "漫展",
+    "category": "展览",
     "city": "漯河",
     "venue": "",
     "startDate": "2027-01-02",
@@ -1383,14 +1329,14 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.228078"
+    "scrapedAt": "2026-12-23T08:15:02.412303"
   },
   {
     "id": "bilibili_1008793",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "保定·INF像素猫三周庆动漫展14.0",
-    "category": "漫展",
+    "category": "展览",
     "city": "保定",
     "venue": "",
     "startDate": "2027-01-02",
@@ -1401,14 +1347,14 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.234109"
+    "scrapedAt": "2026-12-23T08:15:02.416237"
   },
   {
     "id": "bilibili_1008960",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "周口·清梦同好聚会",
-    "category": "其他",
+    "category": "展览",
     "city": "周口",
     "venue": "",
     "startDate": "2027-01-02",
@@ -1419,16 +1365,16 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.230417"
+    "scrapedAt": "2026-12-23T08:15:02.413737"
   },
   {
-    "id": "weibo_03f5d45412e27a0a",
+    "id": "weibo_5ac339f62adb904f",
     "sourceType": "social",
     "sourceName": "weibo",
-    "title": "实时微博\n          AHPEventCollection\n          2小时前\n          娱乐博主#EC资讯# 上海元旦演出推荐🎤1月2日晚，艾琳将在上海商城剧院带来「跨越二次元｜幻乐新章」动漫游戏唱跳音乐会",
-    "category": "音乐会",
-    "city": "上海",
-    "venue": "艾琳将在上海商城剧院带来「跨",
+    "title": "贴/备忘录写好要签的角色和自己的id~(展",
+    "category": "其他",
+    "city": "长沙",
+    "venue": "",
     "startDate": "2027-01-02",
     "endDate": null,
     "priceRange": null,
@@ -1437,14 +1383,14 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.554836"
+    "scrapedAt": "2026-12-23T08:18:26.146482"
   },
   {
     "id": "bilibili_1008862",
     "sourceType": "ticketing",
     "sourceName": "bilibili",
     "title": "深圳·孤独摇滚「感恩回馈篇」同人Only",
-    "category": "同人展",
+    "category": "展览",
     "city": "深圳",
     "venue": "",
     "startDate": "2027-01-03",
@@ -1455,7 +1401,7 @@
     "status": "售票中",
     "confidence": 1.0,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:24:20.233192"
+    "scrapedAt": "2026-12-23T08:15:02.415901"
   },
   {
     "id": "weibo_3dda0d118a640daa",
@@ -1473,7 +1419,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.525604"
+    "scrapedAt": "2026-12-23T08:18:26.170368"
   },
   {
     "id": "weibo_a3cbb772f5722ac0",
@@ -1491,10 +1437,28 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.513736"
+    "scrapedAt": "2026-12-23T08:18:26.161360"
   },
   {
-    "id": "weibo_b3ce658172ca185b",
+    "id": "weibo_41cbf93311c6d404",
+    "sourceType": "social",
+    "sourceName": "weibo",
+    "title": "胡果采摘园",
+    "category": "音乐会",
+    "city": "上海",
+    "venue": "",
+    "startDate": "2027-01-16",
+    "endDate": null,
+    "priceRange": null,
+    "ticketUrl": null,
+    "imageUrl": null,
+    "status": "预告",
+    "confidence": 0.3,
+    "canonicalId": null,
+    "scrapedAt": "2026-12-23T08:18:26.193793"
+  },
+  {
+    "id": "weibo_c0fce4a508d87e88",
     "sourceType": "social",
     "sourceName": "weibo",
     "title": "世界线动漫展",
@@ -1509,7 +1473,7 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.543628"
+    "scrapedAt": "2026-12-23T08:18:26.179755"
   },
   {
     "id": "weibo_caa5d49b081ebc2f",
@@ -1527,17 +1491,17 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.538319"
+    "scrapedAt": "2026-12-23T08:18:26.182187"
   },
   {
-    "id": "weibo_cc56e38ae069d892",
+    "id": "weibo_509a64b42a9fc26c",
     "sourceType": "social",
     "sourceName": "weibo",
-    "title": "南宁良牙文化传播官方微博月邪漫展",
+    "title": "杭州梦乡动漫展",
     "category": "漫展",
-    "city": "南宁",
-    "venue": "12日🎊南宁国际会展中心B区 .",
-    "startDate": "2027-02-11",
+    "city": "成都",
+    "venue": "",
+    "startDate": "2027-02-14",
     "endDate": null,
     "priceRange": null,
     "ticketUrl": null,
@@ -1545,6 +1509,6 @@
     "status": "预告",
     "confidence": 0.3,
     "canonicalId": null,
-    "scrapedAt": "2026-12-22T08:27:17.497168"
+    "scrapedAt": "2026-12-23T08:18:26.184541"
   }
 ]
